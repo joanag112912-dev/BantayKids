@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bantay Kids SOS Watch — Multilingual Safety Smartwatch & Guardian Portal</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-dark: #0f172a;
+      --bg-darker: #020617;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #f8fafc;
+      --teal: #14b8a6;
+      --teal-dark: #0f766e;
+      --teal-soft: #ccfbf1;
+      --indigo: #4f46e5;
+      --indigo-dark: #1e1b4b;
+      --indigo-soft: #eef2ff;
+      --emerald: #10b981;
+      --emerald-soft: #d1fae5;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --red-soft: #fee2e2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-xl: 0 20px 40px rgba(2, 6, 23, 0.25);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Dynamic Strap Colors */
+      --strap-top: #334155;
+      --strap-bottom: #1e293b;
+      --strap-border: #475569;
+      --strap-rib: rgba(2, 6, 23, 0.55);
+      --strap-loop: #273449;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* Top Navigation & Telemetry */
+    .topbar { background: var(--bg-dark); color: var(--text-light); border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 40; }
+    .topbar-inner { max-width: 1320px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: var(--teal); color: var(--bg-darker); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35); flex-shrink: 0; }
+    .brand-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .pill-teal { background: rgba(20, 184, 166, 0.18); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.35); }
+    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pht-live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; border: 1px solid rgba(20, 184, 166, 0.45); background: rgba(20, 184, 166, 0.14); color: #5eead4; }
+    .audio-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; transition: all 0.2s; }
+    .audio-pill.ready { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .audio-pill.muted { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+
+    .view-switcher { display: inline-flex; background: #1e293b; padding: 4px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; max-width: 100%; }
+    .view-tab { padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: #cbd5e1; white-space: nowrap; transition: all 0.15s; }
+    .view-tab:hover { color: #ffffff; }
+    .view-tab.active { background: var(--teal); color: var(--bg-darker); font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+
+    .telemetry-bar { background: rgba(30, 41, 59, 0.85); border-top: 1px solid rgba(51, 65, 85, 0.8); padding: 7px 16px; font-size: 12px; }
+    .telemetry-inner { max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .telemetry-msg { display: flex; align-items: center; gap: 8px; color: #e2e8f0; min-width: 0; flex: 1; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); flex-shrink: 0; animation: pulseDot 1.6s infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+    .sim-toggles { display: flex; gap: 14px; font-size: 11px; font-weight: 600; color: #cbd5e1; }
+    .sim-label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+
+    /* Workspace */
+    .workspace { max-width: 1320px; width: 100%; margin: 0 auto; padding: 20px 16px 40px; flex: 1; }
+    .grid-ecosystem { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; align-items: start; }
+    .col-watch { grid-column: span 4; }
+    .col-app   { grid-column: span 5; }
+    .col-qr    { grid-column: span 3; }
+    .col-full  { grid-column: span 12; max-width: 560px; width: 100%; margin: 0 auto; }
+    .col-full-wide { grid-column: span 12; max-width: 760px; width: 100%; margin: 0 auto; }
+
+    @media (max-width: 1120px) {
+      .col-watch { grid-column: span 6; }
+      .col-app   { grid-column: span 6; }
+      .col-qr    { grid-column: span 12; max-width: 480px; margin: 0 auto; width: 100%; }
+    }
+    @media (max-width: 768px) {
+      .col-watch, .col-app, .col-qr { grid-column: span 12; }
+    }
+
+    .module-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; }
+    .module-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+    .module-title { font-size: 16px; font-weight: 800; color: var(--text-main); }
+
+    /* =========================================================================
+       SMARTWATCH HARDWARE, TAMPER-ALERT SILICONE STRAP & SCREEN
+       ========================================================================= */
+    .watch-stage { display: flex; flex-direction: column; align-items: center; }
+    .watch-assembly { position: relative; display: flex; flex-direction: column; align-items: center; margin: 4px 0 14px; }
+
+    /* Top Silicone Strap with Buckle, Keeper Loop, Ventilation Grooves & Lug Pins */
+    .watch-strap-top-group { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+    .strap-buckle {
+      width: 114px; height: 22px;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #94a3b8 0%, #475569 50%, #334155 100%);
+      border: 2px solid #1e293b;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 6px rgba(2, 6, 23, 0.25);
+    }
+    .strap-buckle-inner {
+      width: 84px; height: 10px;
+      background: var(--bg-page);
+      border-radius: 4px;
+      border: 1px solid #334155;
+      position: relative;
+    }
+    .strap-buckle-prong {
+      width: 6px; height: 16px;
+      background: linear-gradient(180deg, #e2e8f0, #64748b);
+      border-radius: 3px;
+      position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+      border: 1px solid #1e293b;
+    }
+
+    .watch-strap-top {
+      width: 138px; height: 84px;
+      background: linear-gradient(180deg, var(--strap-top) 0%, var(--strap-bottom) 100%);
+      border-left: 2.5px solid var(--strap-border);
+      border-right: 2.5px solid var(--strap-border);
+      position: relative;
+      display: flex; flex-direction: column; justify-content: space-evenly; align-items: center;
+      padding: 8px 0 10px;
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 0.12), inset 0 -6px 12px rgba(2, 6, 23, 0.35);
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .strap-keeper-loop {
+      width: 148px; height: 16px;
+      background: var(--strap-loop);
+      border: 2px solid var(--strap-border);
+      border-radius: 6px;
+      box-shadow: 0 3px 6px rgba(2, 6, 23, 0.3);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .strap-keeper-badge {
+      font-size: 8px; font-weight: 900; letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.75);
+      text-transform: uppercase;
+    }
+
+    .strap-rib {
+      width: 86px; height: 5px;
+      background: var(--strap-rib);
+      border-radius: 999px;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Quick-Release Lug Connectors & Tamper Sensor Trace */
+    .strap-lug-connector {
+      width: 158px; height: 14px;
+      background: var(--strap-bottom);
+      border: 2px solid var(--strap-border);
+      border-radius: 8px 8px 2px 2px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 2px 5px rgba(2, 6, 23, 0.3);
+    }
+    .strap-lug-connector.bottom {
+      border-radius: 2px 2px 8px 8px;
+      box-shadow: 0 -2px 5px rgba(2, 6, 23, 0.3);
+    }
+    .lug-pin {
+      width: 14px; height: 4px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+    .tamper-trace-indicator {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 8px; font-weight: 800; letter-spacing: 0.05em;
+      color: #6ee7b7;
+      background: rgba(2, 6, 23, 0.55);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .tamper-trace-indicator.cut {
+      color: #fecaca;
+      background: rgba(185, 28, 28, 0.85);
+      border-color: #fca5a5;
+      animation: pulseDot 0.6s infinite;
+    }
+
+    /* Bottom Silicone Strap with Adjustment Holes & Tapered Tail */
+    .watch-strap-bottom-group {
+      display: flex; flex-direction: column; align-items: center;
+      position: relative; z-index: 2;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .watch-strap-bottom-group.detached {
+      transform: translateY(14px) rotate(4deg);
+    }
+    .watch-strap-bottom {
+      width: 138px; height: 96px;
+      background: linear-gradient(0deg, var(--strap-top) 0%, var(--strap-bottom) 100%);
+      border: 2.5px solid var(--strap-border);
+      border-top: none;
+      border-radius: 0 0 46px 46px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+      padding: 8px 0 14px;
+      box-shadow: inset 0 -6px 12px rgba(255, 255, 255, 0.12), 0 8px 16px rgba(2, 6, 23, 0.22);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .strap-hole-row {
+      display: flex; align-items: center; gap: 22px;
+      cursor: pointer;
+    }
+    .strap-hole {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      border: 1.5px solid #1e293b;
+      box-shadow: inset 0 1px 3px rgba(2, 6, 23, 0.45);
+      transition: all 0.2s ease;
+    }
+    .strap-hole.active-clasp {
+      background: #94a3b8;
+      border-color: #f8fafc;
+      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.5);
+    }
+    .strap-qr-etch {
+      font-size: 8px; font-weight: 800; letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.7);
+      background: rgba(2, 6, 23, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+    }
+
+    /* Strap Swatches & Tamper Controls */
+    .strap-swatch-btn {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .strap-swatch-btn:hover { transform: scale(1.1); }
+    .strap-swatch-btn.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #14b8a6;
+      transform: scale(1.12);
+    }
+
+    .led-emitter { width: 68px; height: 10px; background: #475569; border-radius: 8px 8px 0 0; border: 1px solid #64748b; border-bottom: none; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; z-index: 5; margin-top: 2px; }
+    .led-bulb { width: 34px; height: 4px; border-radius: 999px; background: #94a3b8; transition: all 0.2s ease; }
+    .led-emitter.on { background: #fef08a; box-shadow: 0 -24px 50px 18px rgba(254, 249, 195, 0.98), 0 -4px 14px 3px #ffffff; }
+    .led-emitter.on .led-bulb { background: #ffffff; }
+
+    .watch-chassis { position: relative; width: 292px; background: #0f172a; border-radius: 42px; padding: 14px; border: 4px solid #334155; box-shadow: var(--shadow-xl); transition: all 0.2s; z-index: 4; }
+    @keyframes strobeFlash {
+      0%, 100% { border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.65), 0 0 42px 14px rgba(239, 68, 68, 0.85); }
+      50% { border-color: #fecaca; box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.95), 0 0 55px 20px rgba(220, 38, 38, 0.95); }
+    }
+    .watch-chassis.alarm-strobe { animation: strobeFlash 0.45s infinite; }
+
+    .hw-btn-light { position: absolute; right: -13px; top: 58px; width: 11px; height: 44px; background: #475569; border: 1px solid #64748b; border-left: none; border-radius: 0 8px 8px 0; }
+    .hw-btn-light:hover { background: var(--amber); }
+
+    .hw-btn-sos { position: absolute; right: -15px; top: 136px; width: 13px; height: 64px; background: var(--red); border: 1px solid #fca5a5; border-left: none; border-radius: 0 10px 10px 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 8px; font-weight: 900; letter-spacing: 0.1em; user-select: none; touch-action: manipulation; box-shadow: 2px 0 10px rgba(239, 68, 68, 0.45); }
+    .hw-btn-sos span { transform: rotate(90deg); display: block; }
+    .hw-btn-sos:active { background: var(--red-dark); }
+
+    .speaker-grille { position: absolute; left: -10px; top: 96px; width: 6px; height: 76px; background: #334155; border-radius: 6px 0 0 6px; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 6px 0; }
+    .speaker-hole { width: 3px; height: 3px; border-radius: 50%; background: #020617; }
+
+    .watch-screen { width: 100%; height: 332px; background: #020617; border-radius: 30px; border: 1px solid #1e293b; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; color: #ffffff; position: relative; transition: background 0.2s; }
+    .watch-screen.alarm-bg { background: radial-gradient(circle at center, #450a0a 0%, #090d16 100%); }
+    .watch-statusbar { padding: 10px 14px 6px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; background: rgba(15, 23, 42, 0.8); }
+    .watch-body { flex: 1; padding: 8px 14px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+    .watch-body::-webkit-scrollbar { display: none; }
+    .watch-nav { padding: 8px 10px; background: rgba(15, 23, 42, 0.95); border-top: 1px solid #1e293b; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .wnav-btn { padding: 6px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #cbd5e1; text-align: center; transition: all 0.15s; }
+    .wnav-btn:hover { background: #1e293b; color: #ffffff; }
+    .wnav-btn.active { background: var(--teal); color: var(--bg-darker); }
+
+    @keyframes wavePulse { 0%, 100% { transform: scaleY(0.2); } 50% { transform: scaleY(1); } }
+    .wave-box { height: 46px; width: 100%; background: rgba(127, 29, 29, 0.45); border: 1px solid rgba(248, 113, 113, 0.45); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; }
+    .wave-bar { width: 6px; height: 100%; border-radius: 999px; background: #f87171; animation: wavePulse 0.32s ease-in-out infinite; }
+    .wave-bar.paused { animation: none; transform: scaleY(0.2); background: #64748b; }
+
+    .hw-helper-card { width: 100%; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border-light); padding: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+    .btn-amber { background: var(--amber-soft); color: #78350f; border: 1px solid #fde68a; }
+    .btn-amber:hover { background: #fde68a; }
+    .btn-red { background: var(--red); color: #ffffff; box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3); user-select: none; touch-action: manipulation; }
+    .btn-red:hover { background: #dc2626; }
+    .btn-red-outline { background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca; width: 100%; }
+    .btn-red-outline:hover { background: #fecaca; }
+
+    .progress-track { width: 100%; height: 8px; background: var(--red-soft); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--red); width: 0%; transition: width 0.06s linear; }
+
+
+    /* Voice Chat Exchange */
+    @keyframes recPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+    .btn-recording { background: #dc2626 !important; color: #ffffff !important; animation: recPulse 0.9s infinite; }
+    .voice-bubble { border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; max-width: 88%; }
+    .voice-bubble.watch { background: #1e293b; border: 1px solid #334155; color: #f8fafc; align-self: flex-end; }
+    .voice-bubble.guardian { background: #eef2ff; border: 1px solid #c7d2fe; color: #1e1b4b; align-self: flex-start; }
+    .voice-bubble.watch-dark-guardian { background: rgba(79, 70, 229, 0.25); border: 1px solid rgba(129, 140, 248, 0.45); color: #ffffff; align-self: flex-start; }
+    .voice-bubble.watch-dark-watch { background: rgba(20, 184, 166, 0.22); border: 1px solid rgba(45, 212, 191, 0.45); color: #ffffff; align-self: flex-end; }
+    .play-voice-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; transition: all 0.15s; }
+
+    /* Guardian Companion App & Public QR */
+    .panel-card { background: var(--bg-card); border-radius: 24px; border: 1px solid var(--border-light); box-shadow: var(--shadow-md); overflow: hidden; }
+    .app-banner { background: var(--indigo-dark); color: #ffffff; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(99, 102, 241, 0.3); border: 1px solid rgba(165, 180, 252, 0.45); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .app-subtabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bg-subtle); border-bottom: 1px solid var(--border-light); }
+    .app-tab-btn { padding: 11px 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid transparent; text-align: center; transition: all 0.15s; }
+    .app-tab-btn:hover { color: var(--text-main); }
+    .app-tab-btn.active { background: var(--bg-card); color: var(--indigo); border-bottom-color: var(--indigo); font-weight: 700; }
+    .panel-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .map-canvas { position: relative; height: 214px; border-radius: 18px; border: 1px solid var(--border-med); background-color: #e2e8f0; background-image: linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px); background-size: 26px 26px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .map-road-h { position: absolute; left: 0; right: 0; top: 50%; height: 16px; background: rgba(255, 255, 255, 0.85); border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; transform: translateY(-50%); }
+    .map-road-v { position: absolute; top: 0; bottom: 0; left: 34%; width: 16px; background: rgba(255, 255, 255, 0.85); border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+    .geofence-ring { width: 168px; height: 168px; border-radius: 50%; border: 2px dashed var(--teal-dark); background: rgba(20, 184, 166, 0.12); position: relative; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+    .geofence-ring.outside { border-color: #94a3b8; background: rgba(148, 163, 184, 0.12); }
+    .geofence-label { position: absolute; top: 8px; font-size: 9px; font-weight: 800; text-transform: uppercase; background: rgba(255, 255, 255, 0.92); color: var(--teal-dark); padding: 2px 8px; border-radius: 999px; box-shadow: var(--shadow-sm); }
+    .child-marker-wrap { position: absolute; display: flex; align-items: center; justify-content: center; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .child-marker-wrap.outside { transform: translate(86px, -46px); }
+    .accuracy-circle { border-radius: 50%; background: rgba(79, 70, 229, 0.18); border: 1px solid rgba(79, 70, 229, 0.55); display: flex; align-items: center; justify-content: center; }
+    .child-pin { width: 32px; height: 32px; border-radius: 50%; background: var(--indigo); border: 2px solid #ffffff; color: #ffffff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.45); }
+    .map-overlay-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border-light); border-radius: 14px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: var(--shadow-sm); }
+
+    .subtle-box { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 16px; padding: 12px; }
+    .row-item { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .input-field { width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border-med); background: #ffffff; font-size: 12px; color: var(--text-main); }
+    .input-field:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .browser-bar { background: #f1f5f9; border-bottom: 1px solid var(--border-light); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+    .browser-url { flex: 1; background: #ffffff; border: 1px solid var(--border-light); border-radius: 8px; padding: 5px 10px; font-size: 11px; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .modal-backdrop { inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; position: fixed; }
+    .modal-card { background: #ffffff; border-radius: 24px; max-width: 380px; width: 100%; padding: 24px; text-align: center; box-shadow: var(--shadow-xl); border: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 14px; }
+    .modal-icon-box { width: 54px; height: 54px; border-radius: 16px; background: var(--emerald-soft); color: #065f46; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+  
+    /* Language Switcher */
+    .lang-switcher { display: inline-flex; background: #1e293b; padding: 3px; border-radius: 10px; border: 1px solid #334155; gap: 2px; }
+    .lang-btn { padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; color: #cbd5e1; transition: all 0.15s; white-space: nowrap; }
+    .lang-btn:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+    .lang-btn.active { background: var(--indigo); color: #ffffff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); }
+
+
+    /* Standalone Scanned Child Emergency ID Mode (?scan=1) */
+    body.standalone-qr-mode {
+      padding: max(14px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+    }
+    body.standalone-qr-mode .topbar,
+    body.standalone-qr-mode .workspace {
+      display: none !important;
+    }
+    #standalone-qr-view {
+      max-width: 440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .standalone-langbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .standalone-lang-switcher { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 2px; }
+    .standalone-lang-btn { padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #475569; }
+    .standalone-lang-btn.active { background: var(--indigo); color: #ffffff; }
+    @keyframes shakePin { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .shake-pin { animation: shakePin 0.35s; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Header & Live Telemetry -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">BK</div>
+        <div>
+          <div class="brand-title">
+            <span data-i18n="brandTitle">Bantay Kids SOS Watch</span>
+            <span class="pill-badge pill-teal" data-i18n="brandSpecs">IP68 • LoRa • VoLTE • Anti-Tamper Strap</span>
+          </div>
+          <div class="brand-sub" data-i18n="brandSub">Self-Contained Smartwatch, Companion App & Controlled-Access QR Simulator</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Multilingual Switcher: English | Filipino | Mandarin -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button onclick="setLanguage('en')" id="lang-en" class="lang-btn active" title="English">🇺🇸 EN</button>
+          <button onclick="setLanguage('tl')" id="lang-tl" class="lang-btn" title="Filipino / Tagalog">🇵🇭 FIL</button>
+          <button onclick="setLanguage('zh')" id="lang-zh" class="lang-btn" title="Mandarin Chinese (繁體/简体中文)">🇹🇼 中文</button>
+        </div>
+
+        <div class="pht-live-pill mono" title="Live Philippine Standard Time (Asia/Manila, UTC+8)">
+          <span>🇵🇭 PHT:</span>
+          <span id="header-pht-clock">--:--:-- --</span>
+        </div>
+
+        <button id="audio-status-btn" onclick="handleAudioBadgeClick()" class="audio-pill" title="Click to unlock Web Audio synthesizer">
+          <span id="audio-status-icon">🔈</span>
+          <span id="audio-status-text">Audio: Tap to Prime</span>
+        </button>
+
+        <div class="view-switcher" role="tablist">
+          <button onclick="setActiveView('all')" id="tab-all" class="view-tab active" data-i18n="tabAll">Split Ecosystem</button>
+          <button onclick="setActiveView('watch')" id="tab-watch" class="view-tab" data-i18n="tabWatch">1. Smartwatch</button>
+          <button onclick="setActiveView('app')" id="tab-app" class="view-tab" data-i18n="tabApp">2. Guardian App</button>
+          <button onclick="setActiveView('qr')" id="tab-qr" class="view-tab" data-i18n="tabQr">3. Public QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Event & Simulation Toggles -->
+    <div class="telemetry-bar">
+      <div class="telemetry-inner">
+        <div class="telemetry-msg">
+          <span class="pulse-dot"></span>
+          <span id="event-log-text" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            System Ready: 4G VoLTE Registered (Smart PH) • LoRa 915MHz Mesh Active • Silicone Anti-Tamper Strap Closed
+          </span>
+        </div>
+        <div class="sim-toggles">
+          <label class="sim-label">
+            <input type="checkbox" id="offline-sim-toggle" onchange="toggleOfflineMode()" />
+            <span data-i18n="simDeadZone">Simulate Dead-Zone / No 4G</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <div id="workspace-grid" class="grid-ecosystem">
+
+      <!-- =====================================================================
+           MODULE 01: KIDS 4G SMARTWATCH SIMULATOR (WITH INTERACTIVE SILICONE STRAP)
+           ===================================================================== -->
+      <section id="panel-watch" class="col-watch watch-stage">
+        <div class="module-header" style="width: 100%;">
+          <div>
+            <span class="module-kicker" style="color: var(--teal-dark);" data-i18n="mod1Kicker">Module 01 • Wearable RTOS</span>
+            <h2 class="module-title" data-i18n="mod1Title">Bantay Kids SOS Watch</h2>
+          </div>
+          <span id="watch-net-badge" class="pill-badge" style="background: var(--emerald-soft); color: #065f46; border: 1px solid #a7f3d0;">
+            4G VoLTE + LoRa
+          </span>
+        </div>
+
+        <!-- Watch Hardware Assembly -->
+        <div class="watch-assembly">
+          <!-- Top Silicone Strap Assembly -->
+          <div class="watch-strap-top-group">
+            <div class="strap-buckle" title="Hypoallergenic 316L Stainless Steel Pin Buckle">
+              <div class="strap-buckle-inner">
+                <div class="strap-buckle-prong"></div>
+              </div>
+            </div>
+
+            <div class="watch-strap-top">
+              <div class="strap-keeper-loop" title="Double-Lock Silicone Strap Keeper">
+                <span class="strap-keeper-badge">BANTAYKID • SAFE-FIT</span>
+              </div>
+              <div class="strap-rib"></div>
+              <div class="strap-rib"></div>
+            </div>
+
+            <div class="strap-lug-connector" title="20mm Quick-Release Spring Pin & Anti-Tamper Loop">
+              <div class="lug-pin"></div>
+              <span id="strap-tamper-badge" class="tamper-trace-indicator">🔒 LOOP OK</span>
+              <div class="lug-pin"></div>
+            </div>
+          </div>
+
+          <!-- Top LED Flashlight Emitter -->
+          <div id="hardware-led-emitter" class="led-emitter" title="Built-in LED Flashlight">
+            <div class="led-bulb"></div>
+          </div>
+
+          <div id="watch-chassis" class="watch-chassis">
+            <!-- Speaker Grille -->
+            <div class="speaker-grille" title="IP68 Waterproof Loudspeaker">
+              <span class="speaker-hole"></span>
+              <span class="speaker-hole"></span>
+              <span class="speaker-hole"></span>
+              <span class="speaker-hole"></span>
+            </div>
+
+            <!-- Side Buttons -->
+            <button onclick="toggleFlashlight()" class="hw-btn-light" title="Toggle LED Flashlight"></button>
+            <button
+              id="hw-sos-button"
+              onpointerdown="startSosHold(event)"
+              onpointerup="cancelSosHold()"
+              onpointerleave="cancelSosHold()"
+              onpointercancel="cancelSosHold()"
+              class="hw-btn-sos"
+              title="Hold 3s for SOS Siren">
+              <span>SOS</span>
+            </button>
+
+            <!-- OLED Screen -->
+            <div id="watch-screen" class="watch-screen">
+              <div class="watch-statusbar">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span id="watch-signal-bars" class="mono" style="color: #34d399;">▂▄▆█ 4G</span>
+                  <span id="watch-lora-badge" class="pill-badge" style="background: rgba(168, 85, 247, 0.25); color: #e879f9; font-size: 9px;">LoRa</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span id="watch-status-pht" class="mono" style="color: #5eead4; font-size: 10px;">--:--</span>
+                  <span id="watch-flashlight-badge" class="hidden" style="color: #fcd34d; font-size: 10px;">🔦 ON</span>
+                  <span id="watch-battery-text" style="color: #e2e8f0;">84%</span>
+                  <div style="width: 20px; height: 10px; border: 1px solid #94a3b8; border-radius: 3px; padding: 1px;">
+                    <div id="watch-battery-fill" style="height: 100%; width: 84%; background: #34d399; border-radius: 1px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="watch-screen-body" class="watch-body"></div>
+
+              <div class="watch-nav" style="grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 7px 6px;">
+                <button onclick="setWatchScreen('home')" id="wnav-home" class="wnav-btn active" style="font-size: 10px;" data-i18n="wnavHome">Home</button>
+                <button onclick="setWatchScreen('contacts')" id="wnav-contacts" class="wnav-btn" style="font-size: 10px;" data-i18n="wnavCall">Call</button>
+                <button onclick="setWatchScreen('chat')" id="wnav-chat" class="wnav-btn" style="font-size: 10px;" data-i18n="wnavChat">Chat</button>
+                <button onclick="setWatchScreen('tools')" id="wnav-tools" class="wnav-btn" style="font-size: 10px;" data-i18n="wnavTools">Tools</button>
+                <button onclick="setWatchScreen('qr')" id="wnav-qr" class="wnav-btn" style="font-size: 10px;" data-i18n="wnavQr">QR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Silicone Strap Assembly -->
+          <div id="watch-strap-bottom-group" class="watch-strap-bottom-group">
+            <div class="strap-lug-connector bottom" title="20mm Quick-Release Spring Pin">
+              <div class="lug-pin"></div>
+              <span style="font-size: 8px; font-weight: 800; color: rgba(255,255,255,0.65); letter-spacing: 0.06em;">20MM SILICONE</span>
+              <div class="lug-pin"></div>
+            </div>
+
+            <div class="watch-strap-bottom" title="Medical-Grade Liquid Silicone Strap (180–120mm Adjustable Fit)">
+              <div class="strap-hole-row" onclick="setStrapWristSize(120)" title="Set Wrist Fit: 120mm (Snug)">
+                <div id="hole-120-l" class="strap-hole"></div>
+                <div id="hole-120-r" class="strap-hole"></div>
+              </div>
+              <div class="strap-hole-row" onclick="setStrapWristSize(150)" title="Set Wrist Fit: 150mm (Medium)">
+                <div id="hole-150-l" class="strap-hole active-clasp"></div>
+                <div id="hole-150-r" class="strap-hole active-clasp"></div>
+              </div>
+              <div class="strap-hole-row" onclick="setStrapWristSize(180)" title="Set Wrist Fit: 180mm (Max)">
+                <div id="hole-180-l" class="strap-hole"></div>
+                <div id="hole-180-r" class="strap-hole"></div>
+              </div>
+              <div class="strap-qr-etch mono">FIT: 180–120MM • BK-8942</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware & Strap Controls Helper -->
+        <div class="hw-helper-card">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 12px; font-weight: 800; color: #1e293b;" data-i18n="hwControlsTitle">Physical Watch & Strap Controls</span>
+            <span id="strap-color-label" style="font-size: 11px; font-weight: 700; color: var(--teal-dark);">Slate Navy • 150mm</span>
+          </div>
+
+          <div style="background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <span style="font-size: 11px; font-weight: 700; color: #334155;" data-i18n="strapColorLabel">Silicone Strap Color:</span>
+              <div style="display: flex; align-items: center; gap: 7px;">
+                <button onclick="setStrapColor('slate')" id="swatch-slate" class="strap-swatch-btn active" style="background: #334155;" title="Slate Navy"></button>
+                <button onclick="setStrapColor('teal')" id="swatch-teal" class="strap-swatch-btn" style="background: #0d9488;" title="Bantay Teal"></button>
+                <button onclick="setStrapColor('coral')" id="swatch-coral" class="strap-swatch-btn" style="background: #f43f5e;" title="Coral Pink"></button>
+                <button onclick="setStrapColor('cobalt')" id="swatch-cobalt" class="strap-swatch-btn" style="background: #2563eb;" title="Cobalt Blue"></button>
+                <button onclick="setStrapColor('amber')" id="swatch-amber" class="strap-swatch-btn" style="background: #d97706;" title="Solar Yellow"></button>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <span style="font-size: 11px; font-weight: 700; color: #334155;" data-i18n="wristFitLabel">Wrist Fit (180–120mm):</span>
+              <div style="display: inline-flex; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 8px;">
+                <button onclick="setStrapWristSize(180)" id="size-btn-180" style="font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: #334155;">180mm</button>
+                <button onclick="setStrapWristSize(150)" id="size-btn-150" style="font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: #0f172a; color: #ffffff;">150mm</button>
+                <button onclick="setStrapWristSize(120)" id="size-btn-120" style="font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: #334155;">120mm</button>
+              </div>
+            </div>
+
+            <button onclick="toggleStrapTamper()" id="btn-strap-tamper" class="btn" style="background: #e2e8f0; color: #1e293b; border: 1px solid var(--border-med); width: 100%; padding: 7px 10px; font-size: 11px;">
+              <span>✂️</span> <span id="btn-strap-tamper-text">Simulate Strap Removal / Tamper Alert</span>
+            </button>
+          </div>
+
+          <div class="btn-grid-2">
+            <button onclick="toggleFlashlight()" class="btn btn-amber">
+              <span>🔦</span> <span data-i18n="btnBeamLight">Screen Beam Light</span>
+            </button>
+            <button
+              onpointerdown="startSosHold(event)"
+              onpointerup="cancelSosHold()"
+              onpointerleave="cancelSosHold()"
+              onpointercancel="cancelSosHold()"
+              class="btn btn-red">
+              <span>🚨</span> <span data-i18n="btnHoldSos">Hold 3s SOS Siren</span>
+            </button>
+          </div>
+
+          <button onclick="triggerSosAlarm()" class="btn btn-red-outline">
+            <span>🔊</span> <span data-i18n="btnTestSiren">Test SOS Siren Now (1-Tap)</span>
+          </button>
+
+          <div id="sos-hold-progress-wrap" class="hidden">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--red-dark); margin-bottom: 4px;">
+              <span data-i18n="sosHoldPrompt">Keep holding for siren & LoRa/SMS fallback...</span>
+              <span id="sos-hold-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="sos-hold-bar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 02: GUARDIAN COMPANION APP
+           ===================================================================== -->
+      <section id="panel-app" class="col-app">
+        <div class="module-header">
+          <div>
+            <span class="module-kicker" style="color: var(--indigo);" data-i18n="mod2Kicker">Module 02 • iOS / Android App</span>
+            <h2 class="module-title" data-i18n="mod2Title">Guardian Companion Portal</h2>
+          </div>
+          <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);" data-i18n="adminLabel">Admin: Maria Santos</span>
+        </div>
+
+        <div class="panel-card">
+          <div class="app-banner">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="avatar-circle">LEO</div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span style="font-size: 14px; font-weight: 800;" data-i18n="childWatchName">Leo's Watch</span>
+                  <span id="app-zone-pill" class="pill-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35);">
+                    Inside School Zone
+                  </span>
+                </div>
+                <div id="app-last-seen" style="font-size: 11px; color: #c7d2fe; margin-top: 2px;">
+                  Updated just now • GNSS + LoRa Mesh
+                </div>
+              </div>
+            </div>
+
+            <button onclick="simulateIncomingCallToWatch()" class="btn" style="background: var(--emerald); color: var(--bg-darker); padding: 8px 12px;">
+              <span>📞</span> <span data-i18n="btnCallWatch">Call Watch</span>
+            </button>
+          </div>
+
+          <div class="app-subtabs" style="grid-template-columns: repeat(6, 1fr);">
+            <button onclick="setAppTab('map')" id="apptab-map" class="app-tab-btn active" style="font-size: 10px;" data-i18n="appTabMap">Map</button>
+            <button onclick="setAppTab('chat')" id="apptab-chat" class="app-tab-btn" style="font-size: 10px;" data-i18n="appTabChat">Voice Chat</button>
+            <button onclick="setAppTab('contacts')" id="apptab-contacts" class="app-tab-btn" style="font-size: 10px;" data-i18n="appTabContacts">Whitelist</button>
+            <button onclick="setAppTab('qr-admin')" id="apptab-qr-admin" class="app-tab-btn" style="font-size: 10px;" data-i18n="appTabQr">QR Privacy</button>
+            <button onclick="setAppTab('mesh')" id="apptab-mesh" class="app-tab-btn" style="font-size: 10px;" data-i18n="appTabMesh">LoRa/SMS</button>
+            <button onclick="setAppTab('ip')" id="apptab-ip" class="app-tab-btn" style="font-size: 10px;" data-i18n="appTabHw">Hardware</button>
+          </div>
+
+          <div id="app-tab-content" class="panel-body"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 03: PUBLIC EMERGENCY QR PORTAL
+           ===================================================================== -->
+      <section id="panel-qr" class="col-qr">
+        <div class="module-header">
+          <div>
+            <span class="module-kicker" style="color: #b45309;" data-i18n="mod3Kicker">Module 03 • Bystander Web</span>
+            <h2 class="module-title" data-i18n="mod3Title">Emergency QR Scan</h2>
+          </div>
+          <span class="pill-badge" style="background: #e2e8f0; color: #334155;" data-i18n="zeroGpsLeak">Zero-GPS Leak</span>
+        </div>
+
+        <div class="panel-card">
+          <div class="browser-bar">
+            <span style="font-size: 12px;">🔒</span>
+            <div id="qr-browser-url" class="browser-url mono">sos.bantaykid.ph/q/bk-8942-x9a</div>
+          </div>
+
+          <div id="qr-portal-body" class="panel-body"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Standalone Scanned Child Emergency ID View (shown exclusively when ?scan=1 is opened) -->
+  <div id="standalone-qr-view" class="hidden">
+    <div class="standalone-langbar">
+      <div class="standalone-lang-switcher">
+        <button class="standalone-lang-btn active" id="st-lang-en" onclick="setLanguage('en')">🇺🇸 EN</button>
+        <button class="standalone-lang-btn" id="st-lang-tl" onclick="setLanguage('tl')">🇵🇭 FIL</button>
+        <button class="standalone-lang-btn" id="st-lang-zh" onclick="setLanguage('zh')">🇹🇼 中文</button>
+      </div>
+    </div>
+    <div class="panel-card">
+      <div class="browser-bar">
+        <span>🔒</span>
+        <div id="st-url" class="browser-url mono">sos.bantaykid.ph/q/bk-8942-x9a</div>
+      </div>
+      <div id="st-portal" class="panel-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog -->
+  <div id="custom-modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <div id="modal-icon" class="modal-icon-box">📞</div>
+      <div>
+        <h3 id="modal-title" style="font-size: 17px; font-weight: 800; color: var(--text-main);">4G VoLTE Call</h3>
+        <p id="modal-desc" style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">Connecting...</p>
+      </div>
+      <div id="modal-extra" class="subtle-box" style="font-size: 12px; color: #334155;"></div>
+      <button onclick="closeModal()" class="btn" style="background: var(--bg-dark); color: #ffffff; width: 100%; padding: 11px;" data-i18n="modalClose">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Enlarged Scannable QR Code Modal -->
+  <div id="qr-scan-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQrScanModal()">
+    <div class="modal-card" style="max-width: 400px; gap: 12px;">
+      <div>
+        <div style="font-size: 11px; font-weight: 800; color: var(--teal-dark); text-transform: uppercase; letter-spacing: 0.06em;">ISO/IEC 18004 REAL QR</div>
+        <h3 id="qr-modal-title" style="font-size: 17px; font-weight: 800; color: var(--text-main); margin-top: 2px;">Scan with Phone Camera</h3>
+        <p id="qr-modal-sub" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">Point your iPhone or Android camera at the code below.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-subtle); padding: 4px; border-radius: 12px; border: 1px solid var(--border-light);">
+        <button id="qrmode-btn-url" onclick="setQrPayloadMode('url')" class="btn" style="padding: 7px 8px; font-size: 11px;">🔗 Portal URL</button>
+        <button id="qrmode-btn-offline" onclick="setQrPayloadMode('offline')" class="btn" style="padding: 7px 8px; font-size: 11px;">🪪 Offline Med ID</button>
+      </div>
+
+      <div id="qr-modal-svg-wrap" style="background: #ffffff; padding: 12px; border-radius: 18px; border: 2px solid var(--border-med); display: inline-flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: var(--shadow-sm);"></div>
+
+      <div id="qr-host-warning" class="hidden" style="background: var(--amber-soft); border: 1px solid #fde68a; border-radius: 12px; padding: 8px 10px; text-align: left; font-size: 11px; color: #78350f; line-height: 1.35;">
+        <strong>⚠️ Running from local file (<code>file://</code>):</strong> iPhones require an <code>https://</code> link to open a webpage directly. Upload this file to GitHub Pages and open its <code>https://</code> link, or paste your GitHub Pages URL below:
+      </div>
+
+      <div style="text-align: left; display: flex; flex-direction: column; gap: 4px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Scannable Web URL (HTTPS):</label>
+          <span id="qr-https-status" class="pill-badge" style="font-size: 9px; background: var(--emerald-soft); color: #065f46;">✓ HTTPS Ready</span>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <input id="qr-custom-url-input" class="input-field mono" style="font-size: 11px; padding: 6px 8px;" type="url" placeholder="https://username.github.io/repo/BantayKids-jm-v7.html" oninput="updateQrCustomBaseUrl(this.value)" />
+          <a id="qr-test-open-link" href="?scan=1" target="_blank" class="btn" style="background: var(--indigo); color: #fff; padding: 6px 10px; font-size: 11px; text-decoration: none; white-space: nowrap;">Preview ID ↗</a>
+        </div>
+      </div>
+
+      <div class="subtle-box" style="text-align: left; font-size: 10px; color: #334155; word-break: break-word; max-height: 82px; overflow-y: auto;">
+        <div id="qr-modal-payload-label" style="font-weight: 800; color: var(--text-muted); margin-bottom: 3px; text-transform: uppercase;">Encoded QR Payload:</div>
+        <pre id="qr-modal-payload-text" class="mono" style="white-space: pre-wrap; margin: 0; font-size: 10px; line-height: 1.35;"></pre>
+      </div>
+
+      <button onclick="closeQrScanModal()" class="btn" style="background: var(--bg-dark); color: #ffffff; width: 100%; padding: 11px;" data-i18n="modalClose">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Application Logic, i18n Multilingual Engine & Web Audio Synthesizer -->
+  <script>
+    // =========================================================================
+    // MULTILINGUAL I18N DICTIONARY (ENGLISH, FILIPINO / TAGALOG, MANDARIN CHINESE)
+    // =========================================================================
+    const I18N = {
+      en: {
+        langName: 'English',
+        brandTitle: 'Bantay Kids SOS Watch',
+        brandSpecs: 'IP68 • LoRa • VoLTE • Anti-Tamper Strap',
+        brandSub: 'Self-Contained Smartwatch, Companion App & Controlled-Access QR Simulator',
+        audioMuted: 'Audio: Muted (Tap)',
+        audioReady: 'Audio: Ready',
+        audioTap: 'Audio: Tap to Prime',
+        tabAll: 'Split Ecosystem',
+        tabWatch: '1. Smartwatch',
+        tabApp: '2. Guardian App',
+        tabQr: '3. Public QR',
+        simDeadZone: 'Simulate Dead-Zone / No 4G',
+        sysReadyLog: 'System Ready: 4G VoLTE Registered (Smart PH) • LoRa 915MHz Mesh Active • Silicone Anti-Tamper Strap Closed',
+
+        mod1Kicker: 'Module 01 • Wearable RTOS',
+        mod1Title: 'Bantay Kids SOS Watch',
+        netOnline: '4G VoLTE + LoRa',
+        netOffline: 'Offline Dead-Zone (LoRa + SMS)',
+        noSvc: '✕ NO SVC',
+        loraMesh: 'LoRa Mesh',
+        loopOk: '🔒 LOOP OK',
+        strapOpen: '⚠️ STRAP OPEN',
+
+        wnavHome: 'Home',
+        wnavCall: 'Call',
+        wnavChat: 'Chat',
+        wnavTools: 'Tools',
+        wnavQr: 'QR',
+
+        hwControlsTitle: 'Physical Watch & Strap Controls',
+        strapColorLabel: 'Silicone Strap Color:',
+        wristFitLabel: 'Wrist Fit (180–120mm):',
+        btnSimTamper: 'Simulate Strap Removal / Tamper Alert',
+        btnRefastenStrap: 'Re-Fasten Silicone Strap',
+        btnBeamLight: 'Screen Beam Light',
+        btnHoldSos: 'Hold 3s SOS Siren',
+        btnTestSiren: 'Test SOS Siren Now (1-Tap)',
+        sosHoldPrompt: 'Keep holding for siren & LoRa/SMS fallback...',
+
+        localSiren: '90dB LOCAL SIREN',
+        unmute: '🔇 Unmute',
+        soundOn: '🔊 Sound ON',
+        strapTamperSos: 'STRAP TAMPER SOS',
+        emergencySos: 'EMERGENCY SOS',
+        tamperSosDesc: 'Anti-tamper strap loop broken! Alerting Mom (Maria).',
+        offlineSosDesc: 'LoRa mesh emergency broadcast + SMS fallback queued.',
+        onlineSosDesc: 'Siren active + Alerting Mom (Maria).',
+        tapStopSiren: 'Tap to Stop Siren',
+        hdVoice: '4G VOLTE HD VOICE',
+        endCall: 'End Call',
+        watchOwner: "Leo's Watch",
+        strapTamperExcl: 'Strap Tamper!',
+        atSchool: 'At School',
+        outsideZone: 'Outside Zone',
+        strapLoopBroken: 'Strap Loop Broken',
+        strapClosedOk: 'Strap Closed • IP68 OK',
+        statusTamper: 'TAMPER',
+        statusOk: 'OK',
+        statusAlert: 'Alert',
+        quickCall: 'Call',
+        quickChat: 'Voice Chat',
+        quickQr: 'SOS QR',
+        approvedWhitelist: 'Approved Whitelist',
+        noDialpad: 'No Dialpad',
+        familyVoiceChat: 'Family Voice Chat',
+        msgsCount: '{n} msgs',
+        youChild: 'You (Leo)',
+        playing: 'Playing...',
+        voiceSec: 'Voice ({n}s)',
+        tapToSend: 'Tap to Send',
+        recordVoiceNote: 'Record Voice Note',
+        hwUtilities: 'Hardware Utilities',
+        screenFlashlightBeam: 'Screen Flashlight Beam',
+        worksLowLight: 'Works in low light',
+        on: 'ON',
+        off: 'OFF',
+        waterDrainTone: '💧 IP68 Water Drainage Tone',
+        test: 'Test',
+        emergencyMedId: 'Emergency Medical ID',
+        qrWatchHint: 'Tap QR to enlarge for phone scan.',
+        qrTapEnlarge: '🔍 Tap to Enlarge for Phone',
+        qrDisabledWatch: 'QR Disabled by Guardian',
+        qrScanModalTitle: 'Scan with Phone Camera',
+        qrScanModalSub: 'Point your iPhone or Android camera at the code below.',
+        qrModeUrl: '🔗 Portal URL',
+        qrModeOffline: '🪪 Offline Med ID',
+        qrEncodedLabel: 'Encoded QR Payload:',
+
+        mod2Kicker: 'Module 02 • iOS / Android App',
+        mod2Title: 'Guardian Companion Portal',
+        adminLabel: 'Admin: Maria Santos',
+        childWatchName: "Leo's Watch",
+        insideSchoolZone: 'Inside School Zone',
+        outsideSafeZones: 'Outside Safe-Zones',
+        strapTamperAlertBadge: '⚠️ Strap Tamper Alert',
+        updatedJustNow: 'Updated just now',
+        updatedAt: 'Updated at {t} PHT',
+        btnCallWatch: 'Call Watch',
+
+        appTabMap: 'Map',
+        appTabChat: 'Voice Chat',
+        appTabContacts: 'Whitelist',
+        appTabQr: 'QR Privacy',
+        appTabMesh: 'LoRa/SMS',
+        appTabHw: 'Hardware',
+
+        schoolZoneLabel: 'School Safe-Zone (200m)',
+        estAccuracy: 'Est. accuracy: ±{m}m ({src})',
+        locateNow: 'Locate Now',
+        safeZoneGeofencing: 'Safe-Zone Geofencing',
+        entryExitAlerts: 'Entry & exit boundary alerts',
+        simZoneExit: 'Simulate Zone Exit',
+        simZoneReturn: 'Simulate Zone Return',
+        radiusMeters: '({r}m radius)',
+        activeBadge: 'Active',
+
+        twoWayVoiceTitle: 'Two-Way Family Voice Exchange',
+        twoWayVoiceSub: 'Record real microphone voice notes between Guardian & Watch.',
+        stopBtn: '⏹️ Stop',
+        playBtn: '▶️ Play',
+        liveMicRec: '🎤 Live Mic Recording',
+        voiceMemoLabel: '🔊 Voice Memo',
+        tapSendVoice: 'Tap to Send Voice Note',
+        recordSendGuardian: 'Record & Send Voice Message to Leo',
+        cancelBtn: 'Cancel',
+
+        whitelistTitle: 'Approved Voice Whitelist ({n})',
+        whitelistSub: 'Blocks all unapproved numbers automatically.',
+        testSpamBlock: 'Test Spam Block',
+        adminTag: 'ADMIN',
+        removeBtn: 'Remove',
+        primaryTag: 'Primary',
+        addContactTitle: 'Add Approved Contact (PH +63)',
+        namePlaceholder: 'Name (e.g. Tito Ben)',
+        relPlaceholder: 'Relation (e.g. Uncle)',
+        syncToWatch: 'Sync to Watch',
+        errContactName: 'Please enter a contact name.',
+        errContactPhone: 'Enter valid Philippine mobile format: +639XXXXXXXXX',
+
+        qrAccessTitle: 'Emergency QR Access Controls (Spec 2.8)',
+        qrAccessSub: 'Address & live GPS are strictly protected.',
+        activeUpper: 'ACTIVE',
+        revokedUpper: 'REVOKED',
+        showBloodLabel: 'Publicly Show Blood Type ({bt})',
+        showAllergyLabel: 'Publicly Show Critical Allergies',
+        enableQrLabel: 'Enable Public QR Scanning',
+        tokenRotTitle: 'Dynamic Token Rotation',
+        tokenRotDesc: 'Rotate token if QR image is ever shared publicly.',
+        btnRotateToken: '🔄 Revoke & Generate New QR Token',
+
+        meshTitle: 'LoRa 915MHz Mesh & SMS Fallback Queue (PHT)',
+        meshSub: 'Ensures alerts transmit even when cellular data is disconnected.',
+
+        hwTabTitle: 'IP68 Chassis & Anti-Tamper Silicone Strap',
+        hwTabDesc: 'Engineered with waterproof acoustic mesh, silicone gasket seals, magnetic pogo-pin charging, and a liquid-silicone strap (180–120mm wrist fit) with an embedded conductive continuity circuit.',
+        hwActiveStrap: 'Active Strap:',
+        hwClaspRange: 'clasp (180–120mm wrist fit)',
+        hwTamperLoop: 'Anti-Tamper Loop:',
+        hwLoopBroken: 'BROKEN / DETACHED (SOS Triggered)',
+        hwLoopClosed: 'Closed & Continuous',
+        hwIp68Label: 'IP68 Waterproofing:',
+        hwIp68Desc: 'Rain, splash, and dustproof sealed enclosure.',
+        hwEtchLabel: 'Laser-Etched Backup ID:',
+        hwEtchDesc: 'Strap tail engraved with',
+        btnRunDrain: 'Run Speaker Drainage Tone',
+
+        mod3Kicker: 'Module 03 • Bystander Web',
+        mod3Title: 'Emergency QR Scan',
+        zeroGpsLeak: 'Zero-GPS Leak',
+        qrDeactivated: 'QR Link Deactivated',
+        qrDeactivatedDesc: 'This emergency token was disabled by the guardian.',
+        childEmergencyId: 'CHILD EMERGENCY ID',
+        publicView: 'Public View',
+        foundUnaccompanied: 'If found unaccompanied, tap below to contact guardian.',
+        bloodTypeLabel: 'Blood Type',
+        hiddenLabel: 'Hidden',
+        homeAddressLabel: 'Home Address',
+        protectedLabel: '🔒 Protected',
+        critAllergyLabel: 'Critical Medical / Allergy Alert',
+        restrictedByGuardian: 'Restricted by Guardian',
+        btnCallGuardianRelay: 'Call Guardian (Masked Relay)',
+        responderNotesTitle: '🔓 RESPONDER MEDICAL NOTES',
+        lockBtn: 'Lock',
+        medResponderGate: 'Medical Responder Gate',
+        pinPlaceholder: '4-digit PIN',
+        unlockBtn: 'Unlock',
+        pinError: 'Incorrect PIN. Try 2468.',
+        modalClose: 'Close',
+
+        strapNames: {
+          slate: 'Slate Navy',
+          teal: 'Bantay Teal',
+          coral: 'Coral Pink',
+          cobalt: 'Cobalt Blue',
+          amber: 'Solar Yellow'
+        },
+        relations: {
+          Mother: 'Mother',
+          Father: 'Father',
+          Grandmother: 'Grandmother',
+          Family: 'Family'
+        },
+        schoolName: 'St. Jude Catholic School, Manila',
+        outsideSchoolName: 'J. Nepomuceno St. (320m outside zone)',
+        srcGnssLora: 'GNSS + LoRa Mesh Relay',
+        srcLora: 'LoRa 915MHz Mesh Relay',
+        srcGnss: 'GNSS (GPS + BeiDou)',
+        allergiesText: 'Severe Peanut Allergy (Carries EpiPen Jr.)',
+        medNotesText: 'Pediatrician: Dr. A. Reyes (Manila Doctors, +63 2 8558 0888). Administer 0.15mg epinephrine auto-injector in outer thigh if hives or breathing difficulty occurs.',
+
+        modalNoSigTitle: 'No Cellular Signal',
+        modalNoSigDesc: 'Cannot place 4G VoLTE call while offline. LoRa mesh emergency beacon and SMS fallback are active.',
+        modalNoSigExtra: 'Spec 2.2: Two-way voice calling requires active 4G VoLTE hardware.',
+        modalUnreachTitle: 'Watch Unreachable',
+        modalUnreachDesc: 'The watch is in a cellular dead-zone. Incoming calls cannot reach device.',
+        modalUnreachExtra: 'Uncheck "Simulate Dead-Zone" to test VoLTE calls.',
+        modalSpamTitle: 'Unauthorized Call Blocked',
+        modalSpamDesc: 'Incoming call from +63 999 888 7777 was silently rejected.',
+        modalSpamExtra: 'Spec 2.3: Only guardian-approved whitelist numbers are permitted.',
+        modalRelayTitle: 'Masked Guardian Relay Call',
+        modalRelayDesc: 'Bridging call to {name} via anonymous voice relay...',
+        modalRelayExtra: 'Spec 2.8 Privacy Protection: Guardian phone number, residential address, and live watch GPS remain strictly hidden.',
+        modalDrainTitle: 'IP68 Speaker Drainage Active',
+        modalDrainDesc: 'Acoustic tone played successfully to expel liquid from waterproof acoustic mesh.',
+        modalDrainExtra: 'IP68 Certified Protection: Tolerates splashes, rain, and accidental submersion.'
+      },
+
+      tl: {
+        langName: 'Filipino',
+        brandTitle: 'Bantay Kids SOS Watch',
+        brandSpecs: 'IP68 • LoRa • VoLTE • Anti-Tamper na Strap',
+        brandSub: 'Smartwatch Pangkaligtasan, Companion App at Controlled-Access QR Simulator',
+        audioMuted: 'Tunog: Naka-mute (Pindutin)',
+        audioReady: 'Tunog: Handa na',
+        audioTap: 'Tunog: Pindutin para Buksan',
+        tabAll: 'Buong Ecosystem',
+        tabWatch: '1. Smartwatch',
+        tabApp: '2. App ng Magulang',
+        tabQr: '3. Pampublikong QR',
+        simDeadZone: 'Subukan ang Walang Signal (Dead-Zone / No 4G)',
+        sysReadyLog: 'Handa na ang Sistema: Nakarehistro sa 4G VoLTE (Smart PH) • Aktibo ang LoRa 915MHz Mesh • Nakakabit ang Anti-Tamper Strap',
+
+        mod1Kicker: 'Modyul 01 • Wearable RTOS',
+        mod1Title: 'Bantay Kids SOS Watch',
+        netOnline: '4G VoLTE + LoRa',
+        netOffline: 'Walang Signal (LoRa + SMS)',
+        noSvc: '✕ WALANG SIGNAL',
+        loraMesh: 'LoRa Mesh',
+        loopOk: '🔒 STRAP OK',
+        strapOpen: '⚠️ NATANGGAL ANG STRAP',
+
+        wnavHome: 'Home',
+        wnavCall: 'Tawag',
+        wnavChat: 'Chat',
+        wnavTools: 'Gamit',
+        wnavQr: 'QR',
+
+        hwControlsTitle: 'Kontrol sa Relo at Silicone Strap',
+        strapColorLabel: 'Kulay ng Silicone Strap:',
+        wristFitLabel: 'Sukat sa Pulso (180–120mm):',
+        btnSimTamper: 'Subukan ang Alerto sa Pagtanggal ng Strap',
+        btnRefastenStrap: 'Ikabit Muli ang Silicone Strap',
+        btnBeamLight: 'Ilaw ng Screen (Flashlight)',
+        btnHoldSos: 'Diinan ng 3s para sa SOS',
+        btnTestSiren: 'Subukan ang SOS Sirena (1-Pindot)',
+        sosHoldPrompt: 'Panatilihing nakadiin para sa sirena at LoRa/SMS...',
+
+        localSiren: '90dB NA SIRENA',
+        unmute: '🔇 Buksan ang Tunog',
+        soundOn: '🔊 May Tunog',
+        strapTamperSos: 'SOS: NATANGGAL ANG STRAP',
+        emergencySos: 'EMERGENCY SOS',
+        tamperSosDesc: 'Naputol o natanggal ang strap! Nagpapadala ng alerto kay Nanay (Maria).',
+        offlineSosDesc: 'Naipadala ang LoRa mesh emergency broadcast at nakapila ang SMS fallback.',
+        onlineSosDesc: 'Tumutunog ang sirena + Inaabisuhan si Nanay (Maria).',
+        tapStopSiren: 'Pindutin para Ihinto ang Sirena',
+        hdVoice: '4G VOLTE HD NA TAWAG',
+        endCall: 'Ibaba ang Tawag',
+        watchOwner: 'Relo ni Leo',
+        strapTamperExcl: 'Natanggal ang Strap!',
+        atSchool: 'Nasa Paaralan',
+        outsideZone: 'Nasa Labas ng Zone',
+        strapLoopBroken: 'Naputol ang Loop ng Strap',
+        strapClosedOk: 'Nakakabit ang Strap • IP68 OK',
+        statusTamper: 'ALERTO',
+        statusOk: 'OK',
+        statusAlert: 'Alerto',
+        quickCall: 'Tawag',
+        quickChat: 'Voice Chat',
+        quickQr: 'SOS QR',
+        approvedWhitelist: 'Aprubadong Listahan',
+        noDialpad: 'Walang Dialpad',
+        familyVoiceChat: 'Voice Chat ng Pamilya',
+        msgsCount: '{n} mensahe',
+        youChild: 'Ikaw (Leo)',
+        playing: 'Pinapakinggan...',
+        voiceSec: 'Boses ({n}s)',
+        tapToSend: 'Pindutin para Ipadala',
+        recordVoiceNote: 'Mag-record ng Boses',
+        hwUtilities: 'Mga Gamit ng Relo',
+        screenFlashlightBeam: 'Ilaw ng Screen (Flashlight)',
+        worksLowLight: 'Gumagana sa dilim',
+        on: 'BUKAS',
+        off: 'PATAY',
+        waterDrainTone: '💧 IP68 Tunog Pang-alis ng Tubig',
+        test: 'Subukan',
+        emergencyMedId: 'Emergency Medical ID',
+        qrWatchHint: 'Pindutin ang QR para palakihin at i-scan sa phone.',
+        qrTapEnlarge: '🔍 Palakihin para i-Scan',
+        qrDisabledWatch: 'Pinatay ng Magulang ang QR',
+        qrScanModalTitle: 'I-scan Gamit ang Camera ng Phone',
+        qrScanModalSub: 'Itutok ang camera ng iyong iPhone o Android sa QR code sa ibaba.',
+        qrModeUrl: '🔗 Portal URL',
+        qrModeOffline: '🪪 Offline Med ID',
+        qrEncodedLabel: 'Laman ng QR Code:',
+
+        mod2Kicker: 'Modyul 02 • iOS / Android App',
+        mod2Title: 'Portal ng Tagapag-alaga (Guardian)',
+        adminLabel: 'Admin: Maria Santos',
+        childWatchName: 'Relo ni Leo',
+        insideSchoolZone: 'Nasa Loob ng School Zone',
+        outsideSafeZones: 'Nasa Labas ng Safe-Zone',
+        strapTamperAlertBadge: '⚠️ Alerto: Natanggal ang Strap',
+        updatedJustNow: 'Na-update ngayon lang',
+        updatedAt: 'Na-update noong {t} PHT',
+        btnCallWatch: 'Tawagan ang Relo',
+
+        appTabMap: 'Mapa',
+        appTabChat: 'Voice Chat',
+        appTabContacts: 'Whitelist',
+        appTabQr: 'QR Privacy',
+        appTabMesh: 'LoRa/SMS',
+        appTabHw: 'Hardware',
+
+        schoolZoneLabel: 'Safe-Zone ng Paaralan (200m)',
+        estAccuracy: 'Tinatayang katumpakan: ±{m}m ({src})',
+        locateNow: 'Hanapin Ngayon',
+        safeZoneGeofencing: 'Safe-Zone Geofencing',
+        entryExitAlerts: 'Alerto sa pagpasok at paglabas sa zone',
+        simZoneExit: 'Subukan ang Paglabas sa Zone',
+        simZoneReturn: 'Subukan ang Pagbalik sa Zone',
+        radiusMeters: '({r}m radius)',
+        activeBadge: 'Aktibo',
+
+        twoWayVoiceTitle: 'Two-Way Family Voice Exchange',
+        twoWayVoiceSub: 'Mag-record ng totoong voice message sa pagitan ng Magulang at Relo.',
+        stopBtn: '⏹️ Ihinto',
+        playBtn: '▶️ Pakinggan',
+        liveMicRec: '🎤 Live na Rekord sa Mic',
+        voiceMemoLabel: '🔊 Voice Memo',
+        tapSendVoice: 'Pindutin para Ipadala',
+        recordSendGuardian: 'Mag-record at Magpadala ng Boses kay Leo',
+        cancelBtn: 'Kanselahin',
+
+        whitelistTitle: 'Aprubadong Listahan ng Tawag ({n})',
+        whitelistSub: 'Awtomatikong hinaharang ang mga hindi kilalang numero.',
+        testSpamBlock: 'Subukan ang Spam Block',
+        adminTag: 'ADMIN',
+        removeBtn: 'Alisin',
+        primaryTag: 'Pangunahin',
+        addContactTitle: 'Magdagdag ng Aprubadong Kontak (PH +63)',
+        namePlaceholder: 'Pangalan (hal. Tito Ben)',
+        relPlaceholder: 'Relasyon (hal. Tiyo)',
+        syncToWatch: 'I-sync sa Relo',
+        errContactName: 'Mangyaring ilagay ang pangalan ng kontak.',
+        errContactPhone: 'Ilagay ang tamang format sa Pilipinas: +639XXXXXXXXX',
+
+        qrAccessTitle: 'Kontrol sa Emergency QR (Spec 2.8)',
+        qrAccessSub: 'Mahigpit na nakatago ang tirahan at live na GPS.',
+        activeUpper: 'AKTIBO',
+        revokedUpper: 'BINAWI',
+        showBloodLabel: 'Ipakita sa Publiko ang Blood Type ({bt})',
+        showAllergyLabel: 'Ipakita sa Publiko ang Malubhang Allergy',
+        enableQrLabel: 'Paganahin ang Pampublikong Pag-scan ng QR',
+        tokenRotTitle: 'Dynamic na Pagpapalit ng Token',
+        tokenRotDesc: 'Palitan ang token kung sakaling naibahagi sa publiko ang larawan ng QR.',
+        btnRotateToken: '🔄 Bawiin at Gumawa ng Bagong QR Token',
+
+        meshTitle: 'LoRa 915MHz Mesh at Pila ng SMS Fallback (PHT)',
+        meshSub: 'Tinitiyak na naipapadala ang alerto kahit walang mobile data.',
+
+        hwTabTitle: 'IP68 Kaha at Anti-Tamper na Silicone Strap',
+        hwTabDesc: 'Dinisenyo na may waterproof acoustic mesh, silicone gasket seals, magnetic pogo-pin charging, at liquid-silicone strap (180–120mm sukat sa pulso) na may conductive anti-tamper circuit.',
+        hwActiveStrap: 'Aktibong Strap:',
+        hwClaspRange: 'sukat (180–120mm kasya sa pulso)',
+        hwTamperLoop: 'Anti-Tamper Loop:',
+        hwLoopBroken: 'NAPUTOL / NATANGGAL (Nag-trigger ang SOS)',
+        hwLoopClosed: 'Nakakabit at Tuloy-tuloy ang Daloy',
+        hwIp68Label: 'IP68 Waterproofing:',
+        hwIp68Desc: 'Protektado laban sa ulan, tilamsik ng tubig, at alikabok.',
+        hwEtchLabel: 'Laser-Etched na Backup ID:',
+        hwEtchDesc: 'Nakaukit sa dulo ng strap ang',
+        btnRunDrain: 'Patugtugin ang Pang-alis ng Tubig sa Speaker',
+
+        mod3Kicker: 'Modyul 03 • Pampublikong Web',
+        mod3Title: 'Emergency QR Scan',
+        zeroGpsLeak: 'Walang GPS Leak',
+        qrDeactivated: 'Hindi Aktibo ang QR Link',
+        qrDeactivatedDesc: 'Ang emergency token na ito ay pansamantalang pinatay ng magulang.',
+        childEmergencyId: 'EMERGENCY ID NG BATA',
+        publicView: 'Pampublikong Tingin',
+        foundUnaccompanied: 'Kung natagpuang walang kasama, pindutin sa ibaba upang tawagan ang magulang.',
+        bloodTypeLabel: 'Uri ng Dugo',
+        hiddenLabel: 'Nakatago',
+        homeAddressLabel: 'Tirahan',
+        protectedLabel: '🔒 Protektado',
+        critAllergyLabel: 'Kritikal na Alerto sa Medikal / Allergy',
+        restrictedByGuardian: 'Nakatago Ayon sa Magulang',
+        btnCallGuardianRelay: 'Tawagan ang Magulang (Masked Relay)',
+        responderNotesTitle: '🔓 MEDIKAL NA TALA PARA SA RESPONDER',
+        lockBtn: 'I-lock',
+        medResponderGate: 'Gate para sa Medical Responder',
+        pinPlaceholder: '4-digit na PIN',
+        unlockBtn: 'Buksan',
+        pinError: 'Maling PIN. Subukan ang 2468.',
+        modalClose: 'Isara',
+
+        strapNames: {
+          slate: 'Slate Navy',
+          teal: 'Bantay Teal',
+          coral: 'Coral Pink',
+          cobalt: 'Cobalt Blue',
+          amber: 'Solar Yellow'
+        },
+        relations: {
+          Mother: 'Nanay',
+          Father: 'Tatay',
+          Grandmother: 'Lola',
+          Family: 'Pamilya'
+        },
+        schoolName: 'St. Jude Catholic School, Maynila',
+        outsideSchoolName: 'J. Nepomuceno St. (320m sa labas ng zone)',
+        srcGnssLora: 'GNSS + LoRa Mesh Relay',
+        srcLora: 'LoRa 915MHz Mesh Relay',
+        srcGnss: 'GNSS (GPS + BeiDou)',
+        allergiesText: 'Malubhang Allergy sa Mani (May Dalang EpiPen Jr.)',
+        medNotesText: 'Pediatrician: Dr. A. Reyes (Manila Doctors, +63 2 8558 0888). Magbigay ng 0.15mg epinephrine auto-injector sa panlabas na hita kung magkapantal o mahirapang huminga.',
+
+        modalNoSigTitle: 'Walang Signal ng Cellular',
+        modalNoSigDesc: 'Hindi makatawag gamit ang 4G VoLTE habang walang signal. Aktibo ang LoRa mesh emergency beacon at SMS fallback.',
+        modalNoSigExtra: 'Spec 2.2: Ang two-way voice call ay nangangailangan ng aktibong 4G VoLTE.',
+        modalUnreachTitle: 'Hindi Maabot ang Relo',
+        modalUnreachDesc: 'Nasa lugar na walang signal ang relo. Hindi makakapasok ang tawag.',
+        modalUnreachExtra: 'Alisin ang tsek sa "Subukan ang Walang Signal" para masubukan ang VoLTE call.',
+        modalSpamTitle: 'Hinarang ang Hindi Kilalang Tawag',
+        modalSpamDesc: 'Ang tawag mula sa +63 999 888 7777 ay awtomatikong tinanggihan.',
+        modalSpamExtra: 'Spec 2.3: Tanging mga numerong aprubado ng magulang ang pinapayagan.',
+        modalRelayTitle: 'Masked Guardian Relay Call',
+        modalRelayDesc: 'Ikinokonekta ang tawag kay {name} gamit ang anonymous voice relay...',
+        modalRelayExtra: 'Spec 2.8 Proteksyon sa Privacy: Ang numero ng magulang, tirahan, at live GPS ng relo ay nananatiling lihim.',
+        modalDrainTitle: 'Aktibo ang IP68 Speaker Drainage',
+        modalDrainDesc: 'Matagumpay na pinatugtog ang tunog upang maalis ang tubig sa waterproof acoustic mesh.',
+        modalDrainExtra: 'IP68 Certified: Matibay laban sa ulan, tilamsik ng tubig, at pagkalubog.'
+      },
+
+      zh: {
+        langName: '中文',
+        brandTitle: 'Bantay Kids 兒童SOS守護手錶',
+        brandSpecs: 'IP68防水 • LoRa網狀網路 • VoLTE • 防拆錶帶',
+        brandSub: '獨立式兒童安全智慧手錶、家長守護端 App 與隱私保護緊急 QR 模擬器',
+        audioMuted: '音效：已靜音（點擊開啟）',
+        audioReady: '音效：已就緒',
+        audioTap: '音效：點擊啟用',
+        tabAll: '完整生態系視圖',
+        tabWatch: '1. 兒童手錶',
+        tabApp: '2. 家長守護 App',
+        tabQr: '3. 緊急救援 QR',
+        simDeadZone: '模擬無訊號盲區 / 無 4G',
+        sysReadyLog: '系統就緒：4G VoLTE 已註冊 (Smart PH) • LoRa 915MHz 網狀網路運行中 • 矽膠防拆錶帶已閉合',
+
+        mod1Kicker: '模組 01 • 穿戴式即時系統 (RTOS)',
+        mod1Title: 'Bantay Kids SOS 兒童手錶',
+        netOnline: '4G VoLTE + LoRa',
+        netOffline: '無訊號盲區 (LoRa + 簡訊備援)',
+        noSvc: '✕ 無服務',
+        loraMesh: 'LoRa 網狀網',
+        loopOk: '🔒 錶帶正常',
+        strapOpen: '⚠️ 錶帶斷開警報',
+
+        wnavHome: '主畫面',
+        wnavCall: '通話',
+        wnavChat: '語音',
+        wnavTools: '工具',
+        wnavQr: '急救碼',
+
+        hwControlsTitle: '實體手錶與錶帶控制',
+        strapColorLabel: '矽膠錶帶顏色：',
+        wristFitLabel: '腕圍調節 (180–120mm)：',
+        btnSimTamper: '模擬錶帶拆卸 / 防拆警報',
+        btnRefastenStrap: '重新扣緊矽膠錶帶',
+        btnBeamLight: '手電筒照明',
+        btnHoldSos: '長按 3 秒啟動 SOS 警報',
+        btnTestSiren: '立即測試 SOS 警笛 (單擊)',
+        sosHoldPrompt: '請持續按住以啟動警笛與 LoRa/簡訊備援...',
+
+        localSiren: '90分貝高音警笛',
+        unmute: '🔇 解除靜音',
+        soundOn: '🔊 聲音開啟',
+        strapTamperSos: '錶帶防拆 SOS 警報',
+        emergencySos: '緊急求救 SOS',
+        tamperSosDesc: '防拆導電迴路已斷開！正在通知媽媽 (Maria)。',
+        offlineSosDesc: '已發送 LoRa 網狀網路緊急廣播，簡訊備援已排程。',
+        onlineSosDesc: '警笛鳴響中 + 正在緊急通知媽媽 (Maria)。',
+        tapStopSiren: '點擊停止警笛',
+        hdVoice: '4G VOLTE 高清通話',
+        endCall: '結束通話',
+        watchOwner: 'Leo 的手錶',
+        strapTamperExcl: '錶帶異常！',
+        atSchool: '在學校內',
+        outsideZone: '離開安全區',
+        strapLoopBroken: '錶帶防拆迴路斷開',
+        strapClosedOk: '錶帶已扣緊 • IP68 正常',
+        statusTamper: '防拆警報',
+        statusOk: '安全',
+        statusAlert: '警戒',
+        quickCall: '撥打電話',
+        quickChat: '語音對講',
+        quickQr: '急救碼',
+        approvedWhitelist: '核准聯絡人白名單',
+        noDialpad: '無撥號鍵盤',
+        familyVoiceChat: '家庭語音對講',
+        msgsCount: '{n} 則訊息',
+        youChild: '我 (Leo)',
+        playing: '播放中...',
+        voiceSec: '語音 ({n}秒)',
+        tapToSend: '點擊傳送',
+        recordVoiceNote: '錄製語音訊息',
+        hwUtilities: '硬體實用工具',
+        screenFlashlightBeam: 'LED 手電筒照明',
+        worksLowLight: '低光源環境照明',
+        on: '開啟',
+        off: '關閉',
+        waterDrainTone: '💧 IP68 聲波排水功能',
+        test: '測試',
+        emergencyMedId: '緊急醫療識別碼',
+        qrWatchHint: '點擊 QR 碼放大，即可用手機相機掃描。',
+        qrTapEnlarge: '🔍 點擊放大供手機掃描',
+        qrDisabledWatch: '家長已停用此 QR 碼',
+        qrScanModalTitle: '使用手機相機掃描',
+        qrScanModalSub: '請將您的 iPhone 或 Android 手機相機對準下方 QR 碼。',
+        qrModeUrl: '🔗 救援網頁連結',
+        qrModeOffline: '🪪 離線醫療卡',
+        qrEncodedLabel: 'QR 碼內嵌資料：',
+
+        mod2Kicker: '模組 02 • iOS / Android 應用程式',
+        mod2Title: '家長守護端入口網站',
+        adminLabel: '管理員：Maria Santos',
+        childWatchName: 'Leo 的手錶',
+        insideSchoolZone: '位於學校安全區內',
+        outsideSafeZones: '已離開安全區域',
+        strapTamperAlertBadge: '⚠️ 錶帶防拆警報',
+        updatedJustNow: '剛剛更新',
+        updatedAt: '更新於 {t} PHT',
+        btnCallWatch: '呼叫手錶',
+
+        appTabMap: '定位地圖',
+        appTabChat: '語音對講',
+        appTabContacts: '白名單',
+        appTabQr: 'QR 隱私',
+        appTabMesh: 'LoRa/簡訊',
+        appTabHw: '硬體狀態',
+
+        schoolZoneLabel: '學校安全圍欄 (半徑 200m)',
+        estAccuracy: '預估精準度：±{m}公尺 ({src})',
+        locateNow: '立即定位',
+        safeZoneGeofencing: '安全區域電子圍欄',
+        entryExitAlerts: '進出安全邊界即時通知',
+        simZoneExit: '模擬離開安全區',
+        simZoneReturn: '模擬返回安全區',
+        radiusMeters: '(半徑 {r}公尺)',
+        activeBadge: '啟用中',
+
+        twoWayVoiceTitle: '雙向家庭語音對講',
+        twoWayVoiceSub: '在家長端與兒童手錶之間錄製並傳送真實麥克風語音訊息。',
+        stopBtn: '⏹️ 停止',
+        playBtn: '▶️ 播放',
+        liveMicRec: '🎤 即時麥克風錄音',
+        voiceMemoLabel: '🔊 語音備忘錄',
+        tapSendVoice: '點擊傳送語音訊息',
+        recordSendGuardian: '錄製並傳送語音給 Leo',
+        cancelBtn: '取消',
+
+        whitelistTitle: '已核准通話白名單 ({n})',
+        whitelistSub: '自動封鎖所有未經授權的陌生來電。',
+        testSpamBlock: '測試陌生來電攔截',
+        adminTag: '管理員',
+        removeBtn: '移除',
+        primaryTag: '主要聯絡人',
+        addContactTitle: '新增核准聯絡人 (菲律賓 +63)',
+        namePlaceholder: '姓名 (例如：Tito Ben)',
+        relPlaceholder: '關係 (例如：叔叔)',
+        syncToWatch: '同步至手錶',
+        errContactName: '請輸入聯絡人姓名。',
+        errContactPhone: '請輸入有效的菲律賓手機號碼格式：+639XXXXXXXXX',
+
+        qrAccessTitle: '緊急 QR 隱私存取控制 (規格 2.8)',
+        qrAccessSub: '家庭住址與即時 GPS 位置受到嚴格保護。',
+        activeUpper: '啟用中',
+        revokedUpper: '已停用',
+        showBloodLabel: '公開顯示血型 ({bt})',
+        showAllergyLabel: '公開顯示嚴重過敏資訊',
+        enableQrLabel: '允許公開掃描緊急 QR 碼',
+        tokenRotTitle: '動態安全金鑰輪換',
+        tokenRotDesc: '若 QR 圖片曾公開分享，可立即撤銷並產生新金鑰。',
+        btnRotateToken: '🔄 撤銷並產生新的 QR 安全碼',
+
+        meshTitle: 'LoRa 915MHz 網狀網路與簡訊備援佇列 (PHT)',
+        meshSub: '即使行動數據中斷，仍可確保緊急警報順利傳送。',
+
+        hwTabTitle: 'IP68 防水機身與防拆矽膠錶帶',
+        hwTabDesc: '採用防水聲學透音膜、矽膠密封墊圈、磁吸式充電接點，以及內建導電連續性偵測迴路的液態矽膠錶帶（180–120mm 腕圍調節）。',
+        hwActiveStrap: '目前錶帶：',
+        hwClaspRange: '錶扣孔位 (180–120mm 腕圍適用)',
+        hwTamperLoop: '防拆導電迴路：',
+        hwLoopBroken: '已斷開 / 拆卸（已觸發 SOS 警報）',
+        hwLoopClosed: '閉合且連線正常',
+        hwIp68Label: 'IP68 防護等級：',
+        hwIp68Desc: '具備防雨、防潑水與防塵全密封外殼。',
+        hwEtchLabel: '雷射雕刻備用編號：',
+        hwEtchDesc: '錶帶尾端刻有專屬識別碼',
+        btnRunDrain: '執行揚聲器聲波排水',
+
+        mod3Kicker: '模組 03 • 路人協尋網頁',
+        mod3Title: '緊急救援 QR 掃描頁面',
+        zeroGpsLeak: '零 GPS 外洩',
+        qrDeactivated: 'QR 連結已停用',
+        qrDeactivatedDesc: '此緊急識別碼已由家長關閉。',
+        childEmergencyId: '兒童緊急識別證',
+        publicView: '公開檢視',
+        foundUnaccompanied: '若發現孩童獨自走失，請點擊下方按鈕聯繫家長。',
+        bloodTypeLabel: '血型',
+        hiddenLabel: '已隱藏',
+        homeAddressLabel: '家庭住址',
+        protectedLabel: '🔒 隱私保護',
+        critAllergyLabel: '重要醫療 / 過敏警示',
+        restrictedByGuardian: '已由家長設為不公開',
+        btnCallGuardianRelay: '聯繫家長（隱私匿名轉接）',
+        responderNotesTitle: '🔓 急救人員專屬醫療備註',
+        lockBtn: '鎖定',
+        medResponderGate: '醫護 / 急救人員驗證門檻',
+        pinPlaceholder: '4位數 PIN 碼',
+        unlockBtn: '解鎖',
+        pinError: 'PIN 碼錯誤，請嘗試 2468。',
+        modalClose: '關閉',
+
+        strapNames: {
+          slate: '岩板海軍藍',
+          teal: '守護藍綠色',
+          coral: '珊瑚粉紅色',
+          cobalt: '鈷藍色',
+          amber: '太陽亮黃色'
+        },
+        relations: {
+          Mother: '母親',
+          Father: '父親',
+          Grandmother: '祖母',
+          Family: '家人'
+        },
+        schoolName: '馬尼拉聖猶達天主教學校 (St. Jude)',
+        outsideSchoolName: 'J. Nepomuceno 街（安全區外 320 公尺）',
+        srcGnssLora: 'GNSS 衛星 + LoRa 網狀中繼',
+        srcLora: 'LoRa 915MHz 網狀網路中繼',
+        srcGnss: 'GNSS 多星定位 (GPS + 北斗)',
+        allergiesText: '嚴重花生過敏（隨身攜帶 EpiPen Jr. 腎上腺素筆）',
+        medNotesText: '主治兒科醫師：Dr. A. Reyes (Manila Doctors 醫院, +63 2 8558 0888)。若出現蕁麻疹或呼吸困難，請於大腿外側注射 0.15mg 腎上腺素自動注射器。',
+
+        modalNoSigTitle: '無行動網路訊號',
+        modalNoSigDesc: '離線狀態下無法撥打 4G VoLTE 語音電話。LoRa 網狀網路緊急信標與簡訊備援已啟動。',
+        modalNoSigExtra: '規格 2.2：雙向語音通話需要有效的 4G VoLTE 網路連線。',
+        modalUnreachTitle: '無法接通手錶',
+        modalUnreachDesc: '手錶目前位於行動通訊盲區，來電無法送達裝置。',
+        modalUnreachExtra: '請取消勾選「模擬無訊號盲區」以測試 VoLTE 通話。',
+        modalSpamTitle: '已攔截未授權來電',
+        modalSpamDesc: '來自 +63 999 888 7777 的陌生來電已被系統靜默拒接。',
+        modalSpamExtra: '規格 2.3：僅允許家長核准的白名單號碼撥入。',
+        modalRelayTitle: '家長匿名安全轉接通話',
+        modalRelayDesc: '正在透過匿名語音中繼橋接通話給 {name}...',
+        modalRelayExtra: '規格 2.8 隱私保護：家長真實手機號碼、家庭住址與手錶即時 GPS 均嚴格保密。',
+        modalDrainTitle: 'IP68 揚聲器聲波排水啟動',
+        modalDrainDesc: '已成功播放高頻聲波，將防水透音膜上的積水排出。',
+        modalDrainExtra: 'IP68 認證防護：可抵禦雨水、潑濺及意外浸水。'
+      }
+    };
+
+    function t(key, vars = {}) {
+      const langPack = I18N[state.lang] || I18N.en;
+      let str = langPack[key] !== undefined ? langPack[key] : (I18N.en[key] || key);
+      Object.keys(vars).forEach(k => {
+        str = str.replace(`{${k}}`, vars[k]);
+      });
+      return str;
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : (lang === 'tl' ? 'tl' : 'en');
+
+      ['en', 'tl', 'zh'].forEach(l => {
+        const btn = document.getElementById('lang-' + l);
+        if (btn) btn.classList.toggle('active', l === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      const themeName = (I18N[lang].strapNames && I18N[lang].strapNames[state.strap.colorKey]) || STRAP_THEMES[state.strap.colorKey].name;
+      const strapLbl = document.getElementById('strap-color-label');
+      if (strapLbl) strapLbl.textContent = `${themeName} • ${state.strap.wristSizeMm}mm`;
+
+      const tamperTxt = document.getElementById('btn-strap-tamper-text');
+      if (tamperTxt) {
+        tamperTxt.textContent = state.strap.tampered ? t('btnRefastenStrap') : t('btnSimTamper');
+      }
+
+      const tamperBadge = document.getElementById('strap-tamper-badge');
+      if (tamperBadge) {
+        tamperBadge.textContent = state.strap.tampered ? t('strapOpen') : t('loopOk');
+      }
+
+      if (state.location.inSafeZone) {
+        state.location.name = t('schoolName');
+        state.location.activeZoneName = t('insideSchoolZone');
+      } else {
+        state.location.name = t('outsideSchoolName');
+        state.location.activeZoneName = t('outsideSafeZones');
+      }
+      state.location.source = state.offlineMode ? t('srcLora') : t('srcGnssLora');
+      state.location.updatedText = t('updatedJustNow');
+      state.qrProfile.criticalAllergies = t('allergiesText');
+      state.qrProfile.restrictedMedicalNotes = t('medNotesText');
+
+      logEvent(t('sysReadyLog'));
+      renderAll();
+    }
+
+    // =========================================================================
+    // PHILIPPINE STANDARD TIME (PHT = UTC+8) ENGINE (PURE UTC ARITHMETIC)
+    // =========================================================================
+    function getPhilippineTimeParts() {
+      const PHT_OFFSET_MS = 8 * 60 * 60 * 1000;
+      const pht = new Date(Date.now() + PHT_OFFSET_MS);
+
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const dayName = days[pht.getUTCDay()];
+      const monthName = months[pht.getUTCMonth()];
+      const dayNum = pht.getUTCDate();
+
+      const h24 = pht.getUTCHours();
+      const mins = String(pht.getUTCMinutes()).padStart(2, '0');
+      const secs = String(pht.getUTCSeconds()).padStart(2, '0');
+
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12Num = h24 % 12 === 0 ? 12 : h24 % 12;
+      const h12 = String(h12Num).padStart(2, '0');
+      const h24Str = String(h24).padStart(2, '0');
+
+      return {
+        time24: `${h24Str}:${mins}`,
+        time24Sec: `${h24Str}:${mins}:${secs}`,
+        time12: `${h12}:${mins} ${ampm}`,
+        time12Sec: `${h12}:${mins}:${secs} ${ampm}`,
+        dateShort: `${dayName}, ${monthName} ${dayNum}`
+      };
+    }
+
+    function updateLivePhtClocks() {
+      const pht = getPhilippineTimeParts();
+
+      const headerClock = document.getElementById('header-pht-clock');
+      if (headerClock) headerClock.textContent = pht.time12Sec;
+
+      const statusClock = document.getElementById('watch-status-pht');
+      if (statusClock) statusClock.textContent = pht.time24;
+
+      const watchMainClock = document.getElementById('watch-live-time');
+      if (watchMainClock) watchMainClock.textContent = pht.time24;
+
+      const watchAmPm = document.getElementById('watch-live-ampm');
+      if (watchAmPm) watchAmPm.textContent = `${pht.time12Sec} PHT`;
+
+      const watchDate = document.getElementById('watch-live-date');
+      if (watchDate) watchDate.textContent = `${pht.dateShort} • ${t('watchOwner')}`;
+    }
+
+    const STRAP_THEMES = {
+      slate:  { name: 'Slate Navy',   top: '#334155', bottom: '#1e293b', border: '#475569', loop: '#273449', rib: 'rgba(2, 6, 23, 0.55)' },
+      teal:   { name: 'Bantay Teal',  top: '#14b8a6', bottom: '#0f766e', border: '#2dd4bf', loop: '#115e59', rib: 'rgba(4, 47, 46, 0.45)' },
+      coral:  { name: 'Coral Pink',   top: '#fb7185', bottom: '#e11d48', border: '#fda4af', loop: '#be123c', rib: 'rgba(76, 5, 25, 0.4)' },
+      cobalt: { name: 'Cobalt Blue',  top: '#3b82f6', bottom: '#1d4ed8', border: '#93c5fd', loop: '#1e40af', rib: 'rgba(23, 37, 84, 0.45)' },
+      amber:  { name: 'Solar Yellow', top: '#f59e0b', bottom: '#b45309', border: '#fcd34d', loop: '#92400e', rib: 'rgba(69, 26, 3, 0.4)' }
+    };
+
+    const state = {
+      lang: 'en',
+      activeView: 'all',
+      offlineMode: false,
+      watchScreen: 'home',
+      activeCallContact: null,
+      flashlightOn: false,
+      alarmActive: false,
+      sirenMuted: false,
+      audioUnlocked: false,
+      batteryLevel: 84,
+
+      strap: {
+        colorKey: 'slate',
+        tampered: false,
+        wristSizeMm: 150
+      },
+
+      location: {
+        name: 'St. Jude Catholic School, Manila',
+        activeZoneName: 'Inside School Zone',
+        inSafeZone: true,
+        accuracyMeters: 14,
+        source: 'GNSS + LoRa Mesh Relay',
+        updatedText: 'Updated just now'
+      },
+
+      safeZones: [
+        { id: 'sz-1', name: 'St. Jude School', radius: 200, active: true },
+        { id: 'sz-2', name: 'Santos Residence (Home)', radius: 150, active: true }
+      ],
+
+      contacts: [
+        { id: 'c-1', name: 'Mom (Maria)', relation: 'Mother', phone: '+639175550101', avatar: '👩', isAdmin: true },
+        { id: 'c-2', name: 'Dad (Carlos)', relation: 'Father', phone: '+639185550202', avatar: '👨', isAdmin: false },
+        { id: 'c-3', name: 'Lola Elena', relation: 'Grandmother', phone: '+639205550303', avatar: '👵', isAdmin: false }
+      ],
+
+      appTab: 'map',
+      recordingFrom: null,
+      recordStartTime: 0,
+      recordTimerInterval: null,
+      playingMsgId: null,
+      voiceMessages: [
+        {
+          id: 'vm-1',
+          sender: 'guardian',
+          senderName: 'Mom (Maria)',
+          time: '08:05 AM PHT',
+          durationSec: 4,
+          transcript: 'Hi Leo! Have a great morning at school. Message Mom when you have lunch!',
+          audioUrl: null,
+          synthFreqs: [440, 523.25, 659.25, 587.33, 523.25]
+        },
+        {
+          id: 'vm-2',
+          sender: 'watch',
+          senderName: "Leo's Watch",
+          time: '08:07 AM PHT',
+          durationSec: 3,
+          transcript: 'Okay Mom! I am in my classroom now. Love you!',
+          audioUrl: null,
+          synthFreqs: [587.33, 659.25, 783.99, 659.25]
+        }
+      ],
+
+      smsQueue: [
+        { id: 'sms-1', time: '07:58 AM PHT', recipient: '+639175550101', status: 'Delivered (Cellular)', text: '[BantayKid] Leo entered School Safe-Zone.' },
+        { id: 'sms-2', time: '07:15 AM PHT', recipient: '+639175550101', status: 'Delivered (Cellular)', text: '[BantayKid] Morning system health check OK. Battery 86%.' }
+      ],
+
+      qrProfile: {
+        token: 'bk-8942-x9a',
+        customBaseUrl: '',
+        mode: 'url', // 'url' | 'offline'
+        isActive: true,
+        childFirstName: 'Leo S.',
+        bloodType: 'O+',
+        showBloodType: true,
+        criticalAllergies: 'Severe Peanut Allergy (Carries EpiPen Jr.)',
+        showAllergies: true,
+        restrictedMedicalNotes: 'Pediatrician: Dr. A. Reyes (Manila Doctors, +63 2 8558 0888). Administer 0.15mg epinephrine auto-injector in outer thigh if hives or breathing difficulty occurs.',
+        responderPin: '2468',
+        pinUnlocked: false
+      }
+    };
+
+    function setStrapColor(colorKey) {
+      const theme = STRAP_THEMES[colorKey];
+      if (!theme) return;
+      state.strap.colorKey = colorKey;
+
+      const root = document.documentElement;
+      root.style.setProperty('--strap-top', theme.top);
+      root.style.setProperty('--strap-bottom', theme.bottom);
+      root.style.setProperty('--strap-border', theme.border);
+      root.style.setProperty('--strap-loop', theme.loop);
+      root.style.setProperty('--strap-rib', theme.rib);
+
+      Object.keys(STRAP_THEMES).forEach(k => {
+        const btn = document.getElementById('swatch-' + k);
+        if (btn) btn.classList.toggle('active', k === colorKey);
+      });
+
+      const themeName = (I18N[state.lang].strapNames && I18N[state.lang].strapNames[colorKey]) || theme.name;
+      const label = document.getElementById('strap-color-label');
+      if (label) label.textContent = `${themeName} • ${state.strap.wristSizeMm}mm`;
+
+      logEvent(`Silicone Strap → ${themeName} (180–120mm).`);
+      renderCompanionApp();
+    }
+
+    function setStrapWristSize(sizeMm) {
+      state.strap.wristSizeMm = sizeMm;
+      [180, 150, 120].forEach(sz => {
+        const lHole = document.getElementById(`hole-${sz}-l`);
+        const rHole = document.getElementById(`hole-${sz}-r`);
+        const szBtn = document.getElementById(`size-btn-${sz}`);
+        const isSelected = sz === sizeMm;
+
+        if (lHole) lHole.classList.toggle('active-clasp', isSelected);
+        if (rHole) rHole.classList.toggle('active-clasp', isSelected);
+        if (szBtn) {
+          szBtn.style.background = isSelected ? '#0f172a' : 'transparent';
+          szBtn.style.color = isSelected ? '#ffffff' : '#334155';
+        }
+      });
+
+      const themeName = (I18N[state.lang].strapNames && I18N[state.lang].strapNames[state.strap.colorKey]) || STRAP_THEMES[state.strap.colorKey].name;
+      const label = document.getElementById('strap-color-label');
+      if (label) label.textContent = `${themeName} • ${sizeMm}mm`;
+
+      logEvent(`Strap Clasp → ${sizeMm}mm (180–120mm).`);
+      renderCompanionApp();
+    }
+
+    function toggleStrapTamper() {
+      state.strap.tampered = !state.strap.tampered;
+      const badge = document.getElementById('strap-tamper-badge');
+      const bottomStrap = document.getElementById('watch-strap-bottom-group');
+      const btn = document.getElementById('btn-strap-tamper');
+      const btnText = document.getElementById('btn-strap-tamper-text');
+
+      if (state.strap.tampered) {
+        badge.textContent = t('strapOpen');
+        badge.classList.add('cut');
+        bottomStrap.classList.add('detached');
+        btn.querySelector('span').textContent = '🔒';
+        if (btnText) btnText.textContent = t('btnRefastenStrap');
+        btn.style.background = 'var(--emerald-soft)';
+        btn.style.color = '#065f46';
+        btn.style.borderColor = '#a7f3d0';
+
+        const nowStr = `${getPhilippineTimeParts().time12} PHT`;
+        state.smsQueue.unshift({
+          id: 'sms-' + Date.now(),
+          time: nowStr,
+          recipient: '+639175550101',
+          status: state.offlineMode ? 'LoRa Mesh' : 'Instant Alert',
+          text: `[BantayKid TAMPER] ${t('tamperSosDesc')}`
+        });
+
+        logEvent(t('tamperSosDesc'));
+        if (!state.alarmActive) {
+          triggerSosAlarm();
+        }
+      } else {
+        badge.textContent = t('loopOk');
+        badge.classList.remove('cut');
+        bottomStrap.classList.remove('detached');
+        btn.querySelector('span').textContent = '✂️';
+        if (btnText) btnText.textContent = t('btnSimTamper');
+        btn.style.background = '#e2e8f0';
+        btn.style.color = '#1e293b';
+        btn.style.borderColor = 'var(--border-med)';
+
+        logEvent(t('strapClosedOk'));
+      }
+      renderAll();
+    }
+
+    let audioCtx = null;
+    let masterGain = null;
+    let sirenLoopTimer = null;
+    let activeNodes = [];
+
+    function updateAudioBadge() {
+      const btn = document.getElementById('audio-status-btn');
+      const icon = document.getElementById('audio-status-icon');
+      const txt = document.getElementById('audio-status-text');
+      if (!btn) return;
+
+      if (state.sirenMuted) {
+        btn.className = 'audio-pill muted';
+        icon.textContent = '🔇';
+        txt.textContent = t('audioMuted');
+      } else if (state.audioUnlocked && audioCtx && audioCtx.state === 'running') {
+        btn.className = 'audio-pill ready';
+        icon.textContent = '🔊';
+        txt.textContent = t('audioReady');
+      } else {
+        btn.className = 'audio-pill';
+        icon.textContent = '🔈';
+        txt.textContent = t('audioTap');
+      }
+    }
+
+    function unlockAudioEngine() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(state.sirenMuted ? 0 : 0.85, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(() => {
+            state.audioUnlocked = true;
+            updateAudioBadge();
+          });
+        } else {
+          state.audioUnlocked = true;
+        }
+
+        const silentBuf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+
+        updateAudioBadge();
+        return audioCtx;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, unlockAudioEngine, { passive: true });
+    });
+
+    function handleAudioBadgeClick() {
+      unlockAudioEngine();
+      if (!state.audioUnlocked) {
+        state.audioUnlocked = true;
+        updateAudioBadge();
+        return;
+      }
+      toggleSirenMute();
+    }
+
+    function toggleSirenMute() {
+      unlockAudioEngine();
+      state.sirenMuted = !state.sirenMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(state.sirenMuted ? 0 : 0.85, audioCtx.currentTime, 0.015);
+      }
+      updateAudioBadge();
+      renderWatchScreen();
+    }
+
+    function playCountdownBeep(step) {
+      const ctx = unlockAudioEngine();
+      if (!ctx || !masterGain || state.sirenMuted) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const frequencies = [880, 1100, 1320];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(frequencies[step - 1] || 880, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.55, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } catch (e) {}
+    }
+
+    function playVoLTERingtone() {
+      const ctx = unlockAudioEngine();
+      if (!ctx || !masterGain || state.sirenMuted) return;
+      try {
+        const now = ctx.currentTime;
+        [0, 0.28].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now + offset);
+          osc.frequency.setValueAtTime(659.25, now + offset + 0.1);
+
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.32, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function startAlarmSound() {
+      const ctx = unlockAudioEngine();
+      if (!ctx || !masterGain) return;
+
+      stopAlarmSound();
+      masterGain.gain.setValueAtTime(state.sirenMuted ? 0 : 0.85, ctx.currentTime);
+
+      let cycle = 0;
+      const runSirenCycle = () => {
+        if (!state.alarmActive || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const dur = 0.56;
+
+        const oscPrimary = audioCtx.createOscillator();
+        const oscHarmonic = audioCtx.createOscillator();
+        const envGain = audioCtx.createGain();
+        const harmonicGain = audioCtx.createGain();
+
+        oscPrimary.type = 'sawtooth';
+        oscHarmonic.type = 'square';
+        harmonicGain.gain.setValueAtTime(0.35, now);
+
+        if (cycle % 2 === 0) {
+          oscPrimary.frequency.setValueAtTime(1350, now);
+          oscPrimary.frequency.exponentialRampToValueAtTime(2650, now + 0.28);
+          oscPrimary.frequency.exponentialRampToValueAtTime(1400, now + dur);
+          oscHarmonic.frequency.setValueAtTime(2700, now);
+          oscHarmonic.frequency.exponentialRampToValueAtTime(3500, now + 0.28);
+          oscHarmonic.frequency.exponentialRampToValueAtTime(2800, now + dur);
+        } else {
+          oscPrimary.frequency.setValueAtTime(2500, now);
+          oscPrimary.frequency.setValueAtTime(1650, now + 0.14);
+          oscPrimary.frequency.setValueAtTime(2500, now + 0.28);
+          oscPrimary.frequency.setValueAtTime(1650, now + 0.42);
+          oscHarmonic.frequency.setValueAtTime(3250, now);
+          oscHarmonic.frequency.setValueAtTime(2200, now + 0.14);
+          oscHarmonic.frequency.setValueAtTime(3250, now + 0.28);
+          oscHarmonic.frequency.setValueAtTime(2200, now + 0.42);
+        }
+
+        envGain.gain.setValueAtTime(0.001, now);
+        envGain.gain.linearRampToValueAtTime(0.7, now + 0.02);
+        envGain.gain.setValueAtTime(0.7, now + dur - 0.04);
+        envGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        oscPrimary.connect(envGain);
+        oscHarmonic.connect(harmonicGain);
+        harmonicGain.connect(envGain);
+        envGain.connect(masterGain);
+
+        oscPrimary.start(now);
+        oscHarmonic.start(now);
+        oscPrimary.stop(now + dur + 0.01);
+        oscHarmonic.stop(now + dur + 0.01);
+
+        activeNodes.push(oscPrimary, oscHarmonic, envGain);
+        oscPrimary.onended = () => {
+          activeNodes = activeNodes.filter(n => n !== oscPrimary && n !== oscHarmonic && n !== envGain);
+        };
+        cycle++;
+      };
+
+      runSirenCycle();
+      sirenLoopTimer = setInterval(runSirenCycle, 580);
+    }
+
+    function stopAlarmSound() {
+      if (sirenLoopTimer) {
+        clearInterval(sirenLoopTimer);
+        sirenLoopTimer = null;
+      }
+      activeNodes.forEach(node => {
+        try {
+          if (typeof node.stop === 'function') node.stop();
+          if (typeof node.disconnect === 'function') node.disconnect();
+        } catch (e) {}
+      });
+      activeNodes = [];
+    }
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let activeAudioEl = null;
+
+    async function toggleVoiceRecord(source) {
+      unlockAudioEngine();
+
+      if (state.recordingFrom === source) {
+        stopAndSendVoiceMessage();
+        return;
+      }
+
+      if (state.recordingFrom && state.recordingFrom !== source) {
+        cancelVoiceRecord();
+      }
+
+      state.recordingFrom = source;
+      state.recordStartTime = Date.now();
+      recordedChunks = [];
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (state.recordingFrom !== source) {
+            stream.getTracks().forEach(t => t.stop());
+            return;
+          }
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const durationSec = Math.max(1, Math.round((Date.now() - state.recordStartTime) / 1000));
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const audioUrl = blob.size > 0 ? URL.createObjectURL(blob) : null;
+            finalizeVoiceMessage(source, durationSec, audioUrl, true);
+          };
+          mediaRecorder.start();
+          logEvent(`🎙️ ${t('liveMicRec')}...`);
+        } catch (err) {
+          mediaRecorder = null;
+          logEvent(`🎙️ ${t('voiceMemoLabel')}...`);
+        }
+      } else {
+        mediaRecorder = null;
+        logEvent(`🎙️ ${t('voiceMemoLabel')}...`);
+      }
+
+      renderWatchScreen();
+      renderCompanionApp();
+
+      if (state.recordTimerInterval) clearInterval(state.recordTimerInterval);
+      state.recordTimerInterval = setInterval(() => {
+        if (!state.recordingFrom) return;
+        const sec = Math.floor((Date.now() - state.recordStartTime) / 1000);
+        const wTimer = document.getElementById('watch-rec-timer');
+        const aTimer = document.getElementById('app-rec-timer');
+        if (wTimer) wTimer.textContent = `0:${String(sec).padStart(2, '0')}`;
+        if (aTimer) aTimer.textContent = `0:${String(sec).padStart(2, '0')}`;
+        if (sec >= 15) stopAndSendVoiceMessage();
+      }, 250);
+    }
+
+    function stopAndSendVoiceMessage() {
+      const source = state.recordingFrom;
+      if (!source) return;
+
+      if (state.recordTimerInterval) {
+        clearInterval(state.recordTimerInterval);
+        state.recordTimerInterval = null;
+      }
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        state.recordingFrom = null;
+        mediaRecorder.stop();
+      } else {
+        const durationSec = Math.max(1, Math.round((Date.now() - state.recordStartTime) / 1000));
+        state.recordingFrom = null;
+        finalizeVoiceMessage(source, durationSec, null, false);
+      }
+    }
+
+    function cancelVoiceRecord() {
+      if (state.recordTimerInterval) {
+        clearInterval(state.recordTimerInterval);
+        state.recordTimerInterval = null;
+      }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = null;
+        mediaRecorder.stop();
+      }
+      state.recordingFrom = null;
+      renderWatchScreen();
+      renderCompanionApp();
+    }
+
+    function finalizeVoiceMessage(source, durationSec, audioUrl, isRealMic) {
+      const pht = getPhilippineTimeParts();
+      const isWatch = source === 'watch';
+      const localizedPools = {
+        en: {
+          watch: [
+            'Mom, recess is starting now! Can you pick me up at Gate 2 later?',
+            'Hi Mom! I finished my math quiz and I am drinking my water.',
+            'I am walking with my teacher to the library now.'
+          ],
+          guardian: [
+            'Got it Leo! Stay inside the school gate and wait for Mom.',
+            'Great job sweetheart! Dad and I will pick you up at 3:30 PM.',
+            'Remember to keep your BantayKid watch strapped on!'
+          ]
+        },
+        tl: {
+          watch: [
+            'Nanay, recess na po namin! Sunduin niyo po ako sa Gate 2 mamaya.',
+            'Hi Nanay! Tapos na po ang math quiz ko at umiinom na ako ng tubig.',
+            'Naglalakad na po kami ng teacher ko papuntang library.'
+          ],
+          guardian: [
+            'Sige anak! Diyan ka lang sa loob ng gate ng school at hintayin si Nanay.',
+            'Magaling anak! Susunduin ka namin ni Tatay mamayang 3:30 PM.',
+            'Huwag mong tatanggalin ang BantayKid na relo mo ha!'
+          ]
+        },
+        zh: {
+          watch: [
+            '媽媽，現在下課休息時間！等一下可以來 2 號門接我嗎？',
+            '嗨媽媽！我考完數學小考了，現在正在喝水。',
+            '我現在正和老師一起走去圖書館。'
+          ],
+          guardian: [
+            '知道了 Leo！待在學校大門裡面等媽媽來接你喔。',
+            '真棒寶貝！爸爸和媽媽下午 3:30 會準時去接你。',
+            '記得把 BantayKid 守護手錶戴好不要拿下來喔！'
+          ]
+        }
+      };
+
+      const langPool = localizedPools[state.lang] || localizedPools.en;
+      const pool = isWatch ? langPool.watch : langPool.guardian;
+      const autoText = isRealMic
+        ? `${t('liveMicRec')} (${durationSec}s)`
+        : pool[state.voiceMessages.length % pool.length];
+
+      const newMsg = {
+        id: 'vm-' + Date.now(),
+        sender: source,
+        senderName: isWatch ? t('watchOwner') : 'Mom (Maria)',
+        time: `${pht.time12} PHT`,
+        durationSec,
+        transcript: autoText,
+        audioUrl,
+        synthFreqs: isWatch ? [523.25, 659.25, 783.99, 659.25, 587.33] : [392.0, 440.0, 523.25, 493.88, 440.0]
+      };
+
+      state.voiceMessages.push(newMsg);
+      playCountdownBeep(2);
+
+      logEvent(`💬 ${newMsg.senderName} (${pht.time12Sec} PHT)`);
+      renderWatchScreen();
+      renderCompanionApp();
+    }
+
+    function playVoiceMessage(msgId) {
+      unlockAudioEngine();
+      const msg = state.voiceMessages.find(m => m.id === msgId);
+      if (!msg) return;
+
+      if (activeAudioEl) {
+        activeAudioEl.pause();
+        activeAudioEl = null;
+      }
+
+      if (state.playingMsgId === msgId) {
+        state.playingMsgId = null;
+        renderWatchScreen();
+        renderCompanionApp();
+        return;
+      }
+
+      state.playingMsgId = msgId;
+      renderWatchScreen();
+      renderCompanionApp();
+
+      if (msg.audioUrl) {
+        activeAudioEl = new Audio(msg.audioUrl);
+        activeAudioEl.onended = () => {
+          state.playingMsgId = null;
+          activeAudioEl = null;
+          renderWatchScreen();
+          renderCompanionApp();
+        };
+        activeAudioEl.play().catch(() => {
+          state.playingMsgId = null;
+          renderWatchScreen();
+          renderCompanionApp();
+        });
+      } else {
+        const ctx = unlockAudioEngine();
+        const freqs = msg.synthFreqs || [440, 523.25, 659.25, 523.25];
+        if (ctx && masterGain && !state.sirenMuted) {
+          const now = ctx.currentTime;
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.22);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+            gain.gain.linearRampToValueAtTime(0.28, now + idx * 0.22 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.20);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now + idx * 0.22);
+            osc.stop(now + idx * 0.22 + 0.21);
+          });
+        }
+        setTimeout(() => {
+          if (state.playingMsgId === msgId) {
+            state.playingMsgId = null;
+            renderWatchScreen();
+            renderCompanionApp();
+          }
+        }, freqs.length * 230 + 200);
+      }
+    }
+
+    let holdTimer = null;
+    let holdStartTime = 0;
+    let beepStepFired = 0;
+    const HOLD_MS = 3000;
+
+    function startSosHold(e) {
+      if (e) e.preventDefault();
+      unlockAudioEngine();
+      if (state.alarmActive) return;
+
+      holdStartTime = Date.now();
+      beepStepFired = 1;
+      playCountdownBeep(1);
+
+      const wrap = document.getElementById('sos-hold-progress-wrap');
+      const bar = document.getElementById('sos-hold-bar');
+      const pct = document.getElementById('sos-hold-pct');
+      wrap.classList.remove('hidden');
+
+      holdTimer = setInterval(() => {
+        const elapsed = Date.now() - holdStartTime;
+        const progress = Math.min(100, Math.round((elapsed / HOLD_MS) * 100));
+        bar.style.width = progress + '%';
+        pct.textContent = progress + '%';
+
+        if (elapsed >= 1000 && beepStepFired < 2) {
+          beepStepFired = 2;
+          playCountdownBeep(2);
+        } else if (elapsed >= 2000 && beepStepFired < 3) {
+          beepStepFired = 3;
+          playCountdownBeep(3);
+        }
+
+        if (elapsed >= HOLD_MS) {
+          cancelSosHold();
+          triggerSosAlarm();
+        }
+      }, 45);
+    }
+
+    function cancelSosHold() {
+      if (holdTimer) {
+        clearInterval(holdTimer);
+        holdTimer = null;
+      }
+      beepStepFired = 0;
+      const wrap = document.getElementById('sos-hold-progress-wrap');
+      const bar = document.getElementById('sos-hold-bar');
+      if (wrap) wrap.classList.add('hidden');
+      if (bar) bar.style.width = '0%';
+    }
+
+    function triggerSosAlarm() {
+      unlockAudioEngine();
+      cancelSosHold();
+      state.alarmActive = true;
+      state.watchScreen = 'alarm';
+
+      if (!state.flashlightOn) toggleFlashlight(true);
+
+      startAlarmSound();
+      document.getElementById('watch-chassis').classList.add('alarm-strobe');
+
+      const nowStr = `${getPhilippineTimeParts().time12} PHT`;
+      state.smsQueue.unshift({
+        id: 'sms-' + Date.now(),
+        time: nowStr,
+        recipient: '+639175550101',
+        status: state.offlineMode ? 'LoRa Mesh / SMS Fallback' : 'Cellular + SMS Fallback',
+        text: state.strap.tampered
+          ? `[BantayKid SOS] ${t('tamperSosDesc')}`
+          : `[BantayKid SOS] ${t('onlineSosDesc')}`
+      });
+
+      const msg = state.offlineMode ? t('offlineSosDesc') : t('onlineSosDesc');
+      logEvent(msg);
+      renderAll();
+    }
+
+    function stopSosAlarm() {
+      state.alarmActive = false;
+      state.watchScreen = 'home';
+      stopAlarmSound();
+      document.getElementById('watch-chassis').classList.remove('alarm-strobe');
+      logEvent(t('sysReadyLog'));
+      renderAll();
+    }
+
+    function toggleFlashlight(forceState = null) {
+      state.flashlightOn = forceState !== null ? forceState : !state.flashlightOn;
+      const emitter = document.getElementById('hardware-led-emitter');
+      const badge = document.getElementById('watch-flashlight-badge');
+
+      if (state.flashlightOn) {
+        emitter.classList.add('on');
+        badge.classList.remove('hidden');
+      } else {
+        emitter.classList.remove('on');
+        badge.classList.add('hidden');
+      }
+      renderWatchScreen();
+    }
+
+    function setWatchScreen(screen) {
+      if (state.alarmActive && screen !== 'alarm') return;
+      state.watchScreen = screen;
+      renderWatchScreen();
+    }
+
+    function initiateWatchCall(contactId) {
+      unlockAudioEngine();
+      if (state.offlineMode) {
+        showModal('📵', t('modalNoSigTitle'), t('modalNoSigDesc'), t('modalNoSigExtra'));
+        return;
+      }
+      const contact = state.contacts.find(c => c.id === contactId);
+      if (!contact) return;
+
+      state.activeCallContact = contact;
+      state.watchScreen = 'calling';
+      state.batteryLevel = Math.max(5, state.batteryLevel - 1);
+      playVoLTERingtone();
+      logEvent(`4G VoLTE: ${t('watchOwner')} ↔ ${contact.name} (${contact.phone})`);
+      renderAll();
+    }
+
+    function endWatchCall() {
+      state.activeCallContact = null;
+      state.watchScreen = 'home';
+      renderWatchScreen();
+    }
+
+    function simulateIncomingCallToWatch() {
+      unlockAudioEngine();
+      if (state.offlineMode) {
+        showModal('📵', t('modalUnreachTitle'), t('modalUnreachDesc'), t('modalUnreachExtra'));
+        return;
+      }
+      const admin = state.contacts[0];
+      state.activeCallContact = admin;
+      state.watchScreen = 'calling';
+      playVoLTERingtone();
+      logEvent(`4G VoLTE: ${admin.name} → ${t('watchOwner')}`);
+      renderWatchScreen();
+    }
+
+    function simulateBlockedSpamCall() {
+      logEvent(t('modalSpamTitle'));
+      showModal('🛡️', t('modalSpamTitle'), t('modalSpamDesc'), t('modalSpamExtra'));
+    }
+
+    function setAppTab(tab) {
+      state.appTab = tab;
+      renderCompanionApp();
+    }
+
+    function triggerLocateNow() {
+      state.batteryLevel = Math.max(5, state.batteryLevel - 1);
+      const indoor = Math.random() > 0.6;
+      const pht = getPhilippineTimeParts();
+      state.location.accuracyMeters = indoor ? 38 : 12;
+      state.location.source = state.offlineMode ? t('srcLora') : t('srcGnss');
+      state.location.updatedText = t('updatedAt', { t: pht.time12 });
+      logEvent(`${t('locateNow')}: ±${state.location.accuracyMeters}m (${state.location.source}) • ${pht.time12Sec} PHT`);
+      renderAll();
+    }
+
+    function toggleGeofenceExitSimulation() {
+      state.location.inSafeZone = !state.location.inSafeZone;
+      const pht = getPhilippineTimeParts();
+      if (state.location.inSafeZone) {
+        state.location.name = t('schoolName');
+        state.location.activeZoneName = t('insideSchoolZone');
+        state.location.accuracyMeters = 14;
+        logEvent(`${t('insideSchoolZone')} (${pht.time12} PHT)`);
+      } else {
+        state.location.name = t('outsideSchoolName');
+        state.location.activeZoneName = t('outsideSafeZones');
+        state.location.accuracyMeters = 22;
+        logEvent(`${t('outsideSafeZones')} (${pht.time12} PHT)`);
+      }
+      renderAll();
+    }
+
+    function addApprovedContact(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('new-contact-name');
+      const relEl = document.getElementById('new-contact-relation');
+      const phoneEl = document.getElementById('new-contact-phone');
+      const errEl = document.getElementById('contact-form-error');
+
+      const name = nameEl.value.trim();
+      const relation = relEl.value.trim() || 'Family';
+      const phone = phoneEl.value.trim().replace(/\s+/g, '');
+
+      if (!name) {
+        errEl.textContent = t('errContactName');
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^\+639\d{9}$/.test(phone)) {
+        errEl.textContent = t('errContactPhone');
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      state.contacts.push({ id: 'c-' + Date.now(), name, relation, phone, avatar: '🧑', isAdmin: false });
+      nameEl.value = ''; relEl.value = ''; phoneEl.value = '';
+      logEvent(`${t('syncToWatch')}: ${name} (${phone})`);
+      renderAll();
+    }
+
+    function removeApprovedContact(id) {
+      if (state.contacts.length <= 1) return;
+      state.contacts = state.contacts.filter(c => c.id !== id);
+      renderAll();
+    }
+
+    function toggleQrField(field) {
+      if (field === 'blood') state.qrProfile.showBloodType = !state.qrProfile.showBloodType;
+      if (field === 'allergies') state.qrProfile.showAllergies = !state.qrProfile.showAllergies;
+      if (field === 'active') state.qrProfile.isActive = !state.qrProfile.isActive;
+      renderAll();
+    }
+
+    function regenerateQrToken() {
+      const rand = Math.random().toString(36).substring(2, 6) + '-' + Math.random().toString(36).substring(2, 5);
+      state.qrProfile.token = 'bk-' + rand;
+      state.qrProfile.pinUnlocked = false;
+      state.qrProfile.isActive = true;
+      logEvent(`QR Token: ${state.qrProfile.token}`);
+      renderAll();
+    }
+
+    function unlockQrMedicalNotes(e) {
+      e.preventDefault();
+      const input = document.getElementById('qr-pin-input');
+      const err = document.getElementById('qr-pin-error');
+      if (input.value.trim() === state.qrProfile.responderPin) {
+        state.qrProfile.pinUnlocked = true;
+        err.classList.add('hidden');
+        renderQrPortal();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function lockQrMedicalNotes() {
+      state.qrProfile.pinUnlocked = false;
+      renderQrPortal();
+    }
+
+    function triggerMaskedRelayCall() {
+      logEvent(t('modalRelayTitle'));
+      showModal('🔐', t('modalRelayTitle'), t('modalRelayDesc', { name: state.contacts[0].name }), t('modalRelayExtra'));
+    }
+
+    function triggerSpeakerDrain() {
+      const ctx = unlockAudioEngine();
+      if (!ctx || !masterGain) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.linearRampToValueAtTime(1760, now + 1.2);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.6, now + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 1.3);
+        showModal('💧', t('modalDrainTitle'), t('modalDrainDesc'), t('modalDrainExtra'));
+      } catch (e) {}
+    }
+
+
+    // =========================================================================
+    // SELF-CONTAINED ISO/IEC 18004 QR CODE GENERATOR (BYTE MODE, EC LEVEL M)
+    // =========================================================================
+    const QR_M_TABLE = {
+      1:  [26,  10, 1, 16, 0, 0],
+      2:  [44,  16, 1, 28, 0, 0],
+      3:  [70,  26, 1, 44, 0, 0],
+      4:  [100, 18, 2, 32, 0, 0],
+      5:  [134, 24, 2, 43, 0, 0],
+      6:  [172, 16, 4, 27, 0, 0],
+      7:  [196, 18, 4, 31, 0, 0],
+      8:  [242, 22, 2, 38, 2, 39],
+      9:  [292, 22, 3, 36, 2, 37],
+      10: [346, 26, 4, 43, 1, 44]
+    };
+    const QR_ALIGN_POS = {
+      1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30],
+      6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+    };
+    const QR_GF_EXP = new Uint8Array(512);
+    const QR_GF_LOG = new Uint8Array(256);
+    (function initQrGalois() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+    })();
+
+    function qrGfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+    }
+    function qrRsGenPoly(deg) {
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const nxt = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          nxt[j] ^= poly[j];
+          nxt[j + 1] ^= qrGfMul(poly[j], QR_GF_EXP[i]);
+        }
+        poly = nxt;
+      }
+      return poly;
+    }
+    function qrRsRemainder(data, ecLen) {
+      const gen = qrRsGenPoly(ecLen);
+      const rem = new Array(ecLen).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        for (let j = 0; j < ecLen; j++) rem[j] ^= qrGfMul(gen[j + 1], factor);
+      }
+      return rem;
+    }
+    function qrFormatBits(ecBits, mask) {
+      const data = (ecBits << 3) | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+      return (((data << 10) | rem) ^ 0x5412);
+    }
+    function qrVersionBits(ver) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+      return (ver << 12) | rem;
+    }
+
+    function generateQrMatrix(text) {
+      const encoder = new TextEncoder();
+      const dataBytes = Array.from(encoder.encode(text));
+      let ver = null;
+      for (let v = 1; v <= 10; v++) {
+        const [, , g1b, g1d, g2b, g2d] = QR_M_TABLE[v];
+        const capBytes = g1b * g1d + g2b * g2d;
+        const ccBits = v <= 9 ? 8 : 16;
+        if (4 + ccBits + dataBytes.length * 8 <= capBytes * 8) { ver = v; break; }
+      }
+      if (!ver) return generateQrMatrix(text.slice(0, 180));
+
+      const [, ecLen, g1b, g1d, g2b, g2d] = QR_M_TABLE[ver];
+      const capBytes = g1b * g1d + g2b * g2d;
+      const ccBits = ver <= 9 ? 8 : 16;
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(dataBytes.length, ccBits);
+      for (const b of dataBytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, capBytes * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        codewords.push(b);
+      }
+      const pad = [0xEC, 0x11];
+      let pIdx = 0;
+      while (codewords.length < capBytes) codewords.push(pad[pIdx++ % 2]);
+
+      const blocksData = [], blocksEc = [];
+      let offset = 0;
+      for (let i = 0; i < g1b; i++) {
+        const blk = codewords.slice(offset, offset + g1d);
+        offset += g1d;
+        blocksData.push(blk);
+        blocksEc.push(qrRsRemainder(blk, ecLen));
+      }
+      for (let i = 0; i < g2b; i++) {
+        const blk = codewords.slice(offset, offset + g2d);
+        offset += g2d;
+        blocksData.push(blk);
+        blocksEc.push(qrRsRemainder(blk, ecLen));
+      }
+
+      const interleaved = [];
+      const maxD = Math.max(...blocksData.map(b => b.length));
+      for (let i = 0; i < maxD; i++) {
+        for (const blk of blocksData) if (i < blk.length) interleaved.push(blk[i]);
+      }
+      for (let i = 0; i < ecLen; i++) {
+        for (const ec of blocksEc) interleaved.push(ec[i]);
+      }
+
+      const size = ver * 4 + 17;
+      const mat = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFunc = (r, c, val) => { mat[r][c] = val ? 1 : 0; isFunc[r][c] = 1; };
+
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const isBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const isCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r, c, inOuter && (isBorder || isCenter));
+            }
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0);
+        setFunc(i, 6, i % 2 === 0);
+      }
+      const pos = QR_ALIGN_POS[ver];
+      for (const r0 of pos) {
+        for (const c0 of pos) {
+          if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === size - 7) || (r0 === size - 7 && c0 === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              setFunc(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            }
+          }
+        }
+      }
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+      }
+      for (let i = 0; i < 8; i++) {
+        setFunc(8, size - 1 - i, 0);
+        setFunc(size - 1 - i, 8, 0);
+      }
+      setFunc(size - 8, 8, 1);
+
+      if (ver >= 7) {
+        const vbits = qrVersionBits(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vbits >> i) & 1;
+          const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+          setFunc(r, c, bit);
+          setFunc(c, r, bit);
+        }
+      }
+
+      const allBits = [];
+      for (const cw of interleaved) {
+        for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+      }
+      let bitIdx = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let step = 0; step < size; step++) {
+          const r = up ? (size - 1 - step) : step;
+          for (let dc = 0; dc >= -1; dc--) {
+            const cc = c + dc;
+            if (!isFunc[r][cc]) {
+              mat[r][cc] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      const maskCond = (m, r, c) => {
+        switch (m) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+          case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+          default: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+        }
+      };
+
+      let bestGrid = null, bestPen = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = mat.map(row => new Uint8Array(row));
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && maskCond(m, r, c)) g[r][c] ^= 1;
+          }
+        }
+        const fbits = qrFormatBits(0b00, m);
+        for (let i = 0; i < 6; i++) g[8][i] = (fbits >> (14 - i)) & 1;
+        g[8][7] = (fbits >> 8) & 1;
+        g[8][8] = (fbits >> 7) & 1;
+        g[7][8] = (fbits >> 6) & 1;
+        for (let i = 0; i < 6; i++) g[5 - i][8] = (fbits >> (5 - i)) & 1;
+        for (let i = 0; i < 7; i++) g[size - 1 - i][8] = (fbits >> (14 - i)) & 1;
+        for (let i = 0; i < 8; i++) g[8][size - 8 + i] = (fbits >> (7 - i)) & 1;
+
+        let pen = 0;
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (g[r][c] === g[r][c - 1]) run++;
+            else { if (run >= 5) pen += 3 + (run - 5); run = 1; }
+          }
+          if (run >= 5) pen += 3 + (run - 5);
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (g[r][c] === g[r - 1][c]) run++;
+            else { if (run >= 5) pen += 3 + (run - 5); run = 1; }
+          }
+          if (run >= 5) pen += 3 + (run - 5);
+        }
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const s = g[r][c] + g[r][c + 1] + g[r + 1][c] + g[r + 1][c + 1];
+            if (s === 0 || s === 4) pen += 3;
+          }
+        }
+        if (pen < bestPen) { bestPen = pen; bestGrid = g; }
+      }
+      return bestGrid;
+    }
+
+    function getChildEmergencyBaseUrl() {
+      if (state.qrProfile.customBaseUrl && state.qrProfile.customBaseUrl.trim()) {
+        return state.qrProfile.customBaseUrl.trim();
+      }
+      const isHosted = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (isHosted) {
+        return `${window.location.origin}${window.location.pathname}`;
+      }
+      return 'https://sos.bantaykid.ph/ChildEmergencyID.html';
+    }
+
+    function buildTargetScanUrl() {
+      const p = state.qrProfile;
+      const baseUrl = getChildEmergencyBaseUrl();
+      const needsScanFlag = !baseUrl.toLowerCase().endsWith('childemergencyid.html');
+      const scanPart = needsScanFlag ? 'scan=1&' : '';
+      const query = `${scanPart}token=${encodeURIComponent(p.token)}&blood=${p.showBloodType ? '1' : '0'}&allergy=${p.showAllergies ? '1' : '0'}&lang=${encodeURIComponent(state.lang)}#q-${encodeURIComponent(p.token)}`;
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${sep}${query}`;
+    }
+
+    function getQrPayloadText() {
+      const p = state.qrProfile;
+      const targetUrl = buildTargetScanUrl();
+
+      if (p.mode === 'offline') {
+        const lines = [
+          'BANTAY KIDS EMERGENCY ID',
+          `Child: ${p.childFirstName}`,
+          `Blood Type: ${p.showBloodType ? p.bloodType : 'Hidden'}`,
+          `Allergies: ${p.showAllergies ? p.criticalAllergies : 'Restricted'}`,
+          'Home Address: Protected',
+          `Guardian Relay: ${state.contacts[0].name}`,
+          `ID Page: ${targetUrl}`
+        ];
+        return lines.join('\n');
+      }
+      return targetUrl;
+    }
+
+    function buildQrSvg(text, displayPx) {
+      const grid = generateQrMatrix(text);
+      const n = grid.length;
+      const quiet = 4;
+      const total = n + quiet * 2;
+      let path = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) path += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${displayPx}" height="${displayPx}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" style="display:block; background:#ffffff; border-radius:8px;">
+        <rect width="${total}" height="${total}" fill="#ffffff"/>
+        <path d="${path}" fill="#000000"/>
+      </svg>`;
+    }
+
+    function setQrPayloadMode(mode) {
+      state.qrProfile.mode = mode;
+      renderWatchScreen();
+      renderQrScanModal();
+    }
+
+    function openQrScanModal() {
+      if (!state.qrProfile.isActive) return;
+      renderQrScanModal();
+      document.getElementById('qr-scan-modal').classList.remove('hidden');
+    }
+
+    function closeQrScanModal() {
+      document.getElementById('qr-scan-modal').classList.add('hidden');
+    }
+
+    function updateQrCustomBaseUrl(val) {
+      state.qrProfile.customBaseUrl = val;
+      try { localStorage.setItem('bantaykid_qr_base_url', val); } catch (e) {}
+      renderWatchScreen();
+      renderQrScanModal();
+    }
+
+    function renderQrScanModal() {
+      const modal = document.getElementById('qr-scan-modal');
+      if (!modal) return;
+      const payload = getQrPayloadText();
+      const p = state.qrProfile;
+      const isHosted = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      const hasCustomHttps = /^https?:\/\//i.test((p.customBaseUrl || '').trim());
+      const directHref = isHosted
+        ? `${window.location.origin}${window.location.pathname}?scan=1&token=${encodeURIComponent(p.token)}&blood=${p.showBloodType ? '1' : '0'}&allergy=${p.showAllergies ? '1' : '0'}&lang=${encodeURIComponent(state.lang)}#q-${encodeURIComponent(p.token)}`
+        : `?scan=1&token=${encodeURIComponent(p.token)}&blood=${p.showBloodType ? '1' : '0'}&allergy=${p.showAllergies ? '1' : '0'}&lang=${encodeURIComponent(state.lang)}#q-${encodeURIComponent(p.token)}`;
+
+      const warnBox = document.getElementById('qr-host-warning');
+      const statusBadge = document.getElementById('qr-https-status');
+      if (isHosted || hasCustomHttps) {
+        if (warnBox) warnBox.classList.add('hidden');
+        if (statusBadge) {
+          statusBadge.textContent = '✓ HTTPS Scannable';
+          statusBadge.style.background = 'var(--emerald-soft)';
+          statusBadge.style.color = '#065f46';
+        }
+      } else {
+        if (warnBox) warnBox.classList.remove('hidden');
+        if (statusBadge) {
+          statusBadge.textContent = 'Local File Mode';
+          statusBadge.style.background = 'var(--amber-soft)';
+          statusBadge.style.color = '#92400e';
+        }
+      }
+
+      const urlInput = document.getElementById('qr-custom-url-input');
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = p.customBaseUrl || (isHosted ? `${window.location.origin}${window.location.pathname}` : '');
+      }
+      const testLink = document.getElementById('qr-test-open-link');
+      if (testLink) testLink.href = directHref;
+
+      document.getElementById('qr-modal-title').textContent = t('qrScanModalTitle');
+      document.getElementById('qr-modal-sub').textContent = t('qrScanModalSub');
+      document.getElementById('qr-modal-payload-label').textContent = t('qrEncodedLabel');
+      document.getElementById('qr-modal-payload-text').textContent = payload;
+      document.getElementById('qr-modal-svg-wrap').innerHTML = buildQrSvg(payload, 236);
+
+      const urlBtn = document.getElementById('qrmode-btn-url');
+      const offBtn = document.getElementById('qrmode-btn-offline');
+      urlBtn.textContent = t('qrModeUrl');
+      offBtn.textContent = t('qrModeOffline');
+      const isUrl = state.qrProfile.mode === 'url';
+      urlBtn.style.background = isUrl ? 'var(--bg-dark)' : 'transparent';
+      urlBtn.style.color = isUrl ? '#ffffff' : 'var(--text-muted)';
+      offBtn.style.background = !isUrl ? 'var(--bg-dark)' : 'transparent';
+      offBtn.style.color = !isUrl ? '#ffffff' : 'var(--text-muted)';
+    }
+
+    function renderWatchScreen() {
+      const pht = getPhilippineTimeParts();
+      const sigEl = document.getElementById('watch-signal-bars');
+      const loraEl = document.getElementById('watch-lora-badge');
+      const batText = document.getElementById('watch-battery-text');
+      const batFill = document.getElementById('watch-battery-fill');
+      const netBadge = document.getElementById('watch-net-badge');
+      const screenEl = document.getElementById('watch-screen');
+
+      if (state.offlineMode) {
+        sigEl.textContent = t('noSvc');
+        sigEl.style.color = '#fbbf24';
+        loraEl.textContent = t('loraMesh');
+        loraEl.style.background = 'rgba(168, 85, 247, 0.4)';
+        loraEl.style.color = '#f3e8ff';
+        netBadge.textContent = t('netOffline');
+        netBadge.style.background = 'var(--amber-soft)';
+        netBadge.style.color = '#92400e';
+        netBadge.style.borderColor = '#fde68a';
+      } else {
+        sigEl.textContent = '▂▄▆█ 4G';
+        sigEl.style.color = '#34d399';
+        loraEl.textContent = 'LoRa';
+        loraEl.style.background = 'rgba(168, 85, 247, 0.25)';
+        loraEl.style.color = '#e879f9';
+        netBadge.textContent = t('netOnline');
+        netBadge.style.background = 'var(--emerald-soft)';
+        netBadge.style.color = '#065f46';
+        netBadge.style.borderColor = '#a7f3d0';
+      }
+
+      batText.textContent = state.batteryLevel + '%';
+      batFill.style.width = state.batteryLevel + '%';
+
+      ['home', 'contacts', 'chat', 'tools', 'qr'].forEach(tab => {
+        const btn = document.getElementById('wnav-' + tab);
+        if (btn) btn.classList.toggle('active', state.watchScreen === tab);
+      });
+
+      const body = document.getElementById('watch-screen-body');
+      screenEl.classList.toggle('alarm-bg', state.watchScreen === 'alarm');
+
+      if (state.watchScreen === 'alarm') {
+        const bars = [0, 0.1, 0.2, 0.05, 0.18, 0.08, 0.24, 0.14].map(d =>
+          `<div class="wave-bar ${state.sirenMuted ? 'paused' : ''}" style="animation-delay: ${d}s;"></div>`
+        ).join('');
+
+        body.innerHTML = `
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px;">
+            <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:10px; font-weight:800; color:#fca5a5; letter-spacing:0.06em;">${t('localSiren')}</span>
+              <button onclick="toggleSirenMute()" style="font-size:10px; font-weight:700; padding:3px 8px; border-radius:8px; background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);">
+                ${state.sirenMuted ? t('unmute') : t('soundOn')}
+              </button>
+            </div>
+            <div class="wave-box">${bars}</div>
+            <div>
+              <div style="font-size:15px; font-weight:900; color:#ffffff;">${state.strap.tampered ? t('strapTamperSos') : t('emergencySos')}</div>
+              <p style="font-size:10px; color:#fecaca; margin-top:2px;">
+                ${state.strap.tampered ? t('tamperSosDesc') : (state.offlineMode ? t('offlineSosDesc') : t('onlineSosDesc'))}
+              </p>
+            </div>
+            <button onclick="stopSosAlarm()" class="btn" style="background:#ffffff; color:#020617; width:100%; padding:10px;">
+              ${t('tapStopSiren')}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'calling' && state.activeCallContact) {
+        body.innerHTML = `
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px;">
+            <div style="width:62px; height:62px; border-radius:50%; background:rgba(16,185,129,0.2); border:2px solid #34d399; display:flex; align-items:center; justify-content:center; font-size:30px;">
+              ${state.activeCallContact.avatar}
+            </div>
+            <div>
+              <div style="font-size:10px; font-weight:800; color:#34d399; letter-spacing:0.06em;">${t('hdVoice')}</div>
+              <div style="font-size:16px; font-weight:800; margin-top:2px;">${state.activeCallContact.name}</div>
+              <div class="mono" style="font-size:11px; color:#94a3b8;">${state.activeCallContact.phone}</div>
+            </div>
+            <button onclick="endWatchCall()" class="btn btn-red" style="width:100%; padding:10px;">
+              ${t('endCall')}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'home') {
+        body.innerHTML = `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; padding:2px 0;">
+            <div style="text-align:center;">
+              <div id="watch-live-time" class="mono" style="font-size:38px; font-weight:800; letter-spacing:-0.03em; line-height:1.05;">${pht.time24}</div>
+              <div id="watch-live-ampm" class="mono" style="font-size:10px; font-weight:700; color:#94a3b8; margin-top:2px;">${pht.time12Sec} PHT</div>
+              <div id="watch-live-date" style="font-size:12px; color:#5eead4; font-weight:600; margin-top:1px;">${pht.dateShort} • ${t('watchOwner')}</div>
+            </div>
+            <div style="background:#0f172a; border:1px solid #1e293b; border-radius:16px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:16px;">${state.strap.tampered ? '⚠️' : (state.location.inSafeZone ? '🏫' : '📍')}</span>
+                <div>
+                  <div style="font-size:11px; font-weight:700;">${state.strap.tampered ? t('strapTamperExcl') : (state.location.inSafeZone ? t('atSchool') : t('outsideZone'))}</div>
+                  <div style="font-size:10px; color:#94a3b8;">${state.strap.tampered ? t('strapLoopBroken') : t('strapClosedOk')}</div>
+                </div>
+              </div>
+              <span style="font-size:10px; font-weight:700; padding:2px 8px; border-radius:999px; background:${state.strap.tampered ? 'rgba(239,68,68,0.25)' : (state.location.inSafeZone ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)')}; color:${state.strap.tampered ? '#fca5a5' : (state.location.inSafeZone ? '#6ee7b7' : '#fcd34d')};">
+                ${state.strap.tampered ? t('statusTamper') : (state.location.inSafeZone ? t('statusOk') : t('statusAlert'))}
+              </span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+              <button onclick="setWatchScreen('contacts')" style="background:#4f46e5; color:#fff; border-radius:14px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:700; font-size:11px;">
+                <span style="font-size:17px;">📞</span>
+                <span>${t('quickCall')}</span>
+              </button>
+              <button onclick="setWatchScreen('chat')" style="background:#0d9488; color:#fff; border-radius:14px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:700; font-size:11px;">
+                <span style="font-size:17px;">🎙️</span>
+                <span>${t('quickChat')}</span>
+              </button>
+              <button onclick="setWatchScreen('qr')" style="background:#f59e0b; color:#020617; border-radius:14px; padding:10px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:800; font-size:11px;">
+                <span style="font-size:17px;">🪪</span>
+                <span>${t('quickQr')}</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'contacts') {
+        const list = state.contacts.map(c => {
+          const relLabel = (I18N[state.lang].relations && I18N[state.lang].relations[c.relation]) || c.relation;
+          return `
+            <button onclick="initiateWatchCall('${c.id}')" style="width:100%; padding:9px 10px; border-radius:14px; background:#0f172a; border:1px solid #1e293b; display:flex; align-items:center; justify-content:space-between; color:#fff; text-align:left;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span style="width:32px; height:32px; border-radius:50%; background:rgba(99,102,241,0.25); display:flex; align-items:center; justify-content:center; font-size:16px;">${c.avatar}</span>
+                <div>
+                  <div style="font-size:12px; font-weight:700;">${c.name}</div>
+                  <div style="font-size:10px; color:#94a3b8;">${relLabel}</div>
+                </div>
+              </div>
+              <span style="width:28px; height:28px; border-radius:50%; background:#10b981; color:#020617; display:flex; align-items:center; justify-content:center; font-size:12px;">📞</span>
+            </button>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#94a3b8;">${t('approvedWhitelist')}</span>
+              <span style="font-size:10px; color:#2dd4bf;">${t('noDialpad')}</span>
+            </div>
+            ${list}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'chat') {
+        const isRec = state.recordingFrom === 'watch';
+        const recentMsgs = state.voiceMessages.slice(-3).map(m => {
+          const isMe = m.sender === 'watch';
+          const isPlaying = state.playingMsgId === m.id;
+          return `
+            <div class="voice-bubble ${isMe ? 'watch-dark-watch' : 'watch-dark-guardian'}" style="padding: 6px 8px; gap: 3px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span style="font-size:9px; font-weight:800; color:${isMe ? '#5eead4' : '#a5b4fc'};">${isMe ? t('youChild') : m.senderName}</span>
+                <span class="mono" style="font-size:8px; color:#94a3b8;">${m.time.replace(' PHT', '')}</span>
+              </div>
+              <button onclick="playVoiceMessage('${m.id}')" class="play-voice-btn" style="background:${isPlaying ? '#f59e0b' : 'rgba(255,255,255,0.14)'}; color:${isPlaying ? '#020617' : '#ffffff'}; padding:3px 7px; font-size:10px;">
+                <span>${isPlaying ? '⏹️' : '▶️'}</span>
+                <span>${isPlaying ? t('playing') : t('voiceSec', { n: m.durationSec })}</span>
+                ${m.audioUrl ? '<span style="font-size:8px; opacity:0.85;">• MIC</span>' : ''}
+              </button>
+              <div style="font-size:9px; color:#cbd5e1; line-height:1.25;">"${m.transcript}"</div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#5eead4;">${t('familyVoiceChat')}</span>
+              <span style="font-size:9px; color:#94a3b8;">${t('msgsCount', { n: state.voiceMessages.length })}</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px; overflow-y:auto; max-height:152px; padding-right:2px;">
+              ${recentMsgs}
+            </div>
+            <button onclick="toggleVoiceRecord('watch')" class="btn ${isRec ? 'btn-recording' : ''}" style="background:${isRec ? '#dc2626' : '#14b8a6'}; color:${isRec ? '#ffffff' : '#020617'}; width:100%; padding:8px; font-size:11px; border-radius:12px;">
+              <span>${isRec ? '⏹️' : '🎙️'}</span>
+              <span>${isRec ? `${t('tapToSend')} (<span id="watch-rec-timer" class="mono">0:00</span>)` : t('recordVoiceNote')}</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'tools') {
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#94a3b8;">${t('hwUtilities')}</span>
+            <button onclick="toggleFlashlight()" style="width:100%; padding:12px; border-radius:16px; border:1px solid ${state.flashlightOn ? '#fde047' : '#1e293b'}; background:${state.flashlightOn ? '#facc15' : '#0f172a'}; color:${state.flashlightOn ? '#020617' : '#ffffff'}; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:10px; text-align:left;">
+                <span style="font-size:20px;">🔦</span>
+                <div>
+                  <div style="font-size:12px; font-weight:800;">${t('screenFlashlightBeam')}</div>
+                  <div style="font-size:10px; opacity:0.8;">${t('worksLowLight')}</div>
+                </div>
+              </div>
+              <span style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:8px; background:${state.flashlightOn ? '#020617' : '#1e293b'}; color:${state.flashlightOn ? '#fde047' : '#cbd5e1'};">
+                ${state.flashlightOn ? t('on') : t('off')}
+              </span>
+            </button>
+            <button onclick="triggerSpeakerDrain()" style="width:100%; padding:10px; border-radius:14px; border:1px solid #1e293b; background:#0f172a; color:#fff; display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:700;">
+              <span>${t('waterDrainTone')}</span>
+              <span style="color:#34d399;">${t('test')}</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.watchScreen === 'qr') {
+        if (!state.qrProfile.isActive) {
+          body.innerHTML = `
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px;">
+              <div style="font-size:28px;">🚫</div>
+              <div style="font-size:11px; font-weight:800; color:#fca5a5;">${t('qrDisabledWatch')}</div>
+              <p style="font-size:10px; color:#94a3b8; line-height:1.3;">${t('qrDeactivatedDesc')}</p>
+            </div>
+          `;
+          return;
+        }
+        const qrPayload = getQrPayloadText();
+        const qrSvg = buildQrSvg(qrPayload, 134);
+        body.innerHTML = `
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px;">
+            <div style="font-size:10px; font-weight:800; color:#fcd34d; text-transform:uppercase; letter-spacing:0.06em;">${t('emergencyMedId')}</div>
+            <button onclick="openQrScanModal()" title="Click to enlarge QR code for easy phone scanning" style="background:#ffffff; padding:5px; border-radius:14px; border:2px solid #fbbf24; box-shadow:0 4px 14px rgba(0,0,0,0.35); transition:transform 0.15s;">
+              ${qrSvg}
+            </button>
+            <button onclick="openQrScanModal()" style="font-size:9px; font-weight:800; color:#5eead4; background:rgba(20,184,166,0.16); border:1px solid rgba(45,212,191,0.35); padding:3px 9px; border-radius:999px;">
+              ${t('qrTapEnlarge')}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderCompanionApp() {
+      ['map', 'chat', 'contacts', 'qr-admin', 'mesh', 'ip'].forEach(tKey => {
+        const btn = document.getElementById('apptab-' + tKey);
+        if (btn) btn.classList.toggle('active', state.appTab === tKey);
+      });
+
+      document.getElementById('app-last-seen').textContent = `${state.location.updatedText} • ${state.location.source}`;
+      const pill = document.getElementById('app-zone-pill');
+      pill.textContent = state.strap.tampered ? t('strapTamperAlertBadge') : state.location.activeZoneName;
+      pill.style.background = state.strap.tampered ? 'rgba(239,68,68,0.3)' : (state.location.inSafeZone ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)');
+      pill.style.color = state.strap.tampered ? '#fecaca' : (state.location.inSafeZone ? '#6ee7b7' : '#fcd34d');
+
+      const body = document.getElementById('app-tab-content');
+
+      if (state.appTab === 'map') {
+        const circlePx = Math.min(126, Math.max(54, state.location.accuracyMeters * 2.2));
+        body.innerHTML = `
+          <div class="map-canvas">
+            <div class="map-road-h"></div>
+            <div class="map-road-v"></div>
+            <div class="geofence-ring ${state.location.inSafeZone ? '' : 'outside'}">
+              <span class="geofence-label">${t('schoolZoneLabel')}</span>
+            </div>
+            <div class="child-marker-wrap ${state.location.inSafeZone ? '' : 'outside'}">
+              <div class="accuracy-circle" style="width:${circlePx}px; height:${circlePx}px;">
+                <div class="child-pin">LEO</div>
+              </div>
+            </div>
+            <div class="map-overlay-bar">
+              <div style="min-width:0;">
+                <div style="font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${state.location.name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${t('estAccuracy', { m: state.location.accuracyMeters, src: state.location.source })}</div>
+              </div>
+              <button onclick="triggerLocateNow()" class="btn" style="background:var(--indigo); color:#fff; flex-shrink:0;">
+                ${t('locateNow')}
+              </button>
+            </div>
+          </div>
+
+          <div class="subtle-box" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px; font-weight:800;">${t('safeZoneGeofencing')}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${t('entryExitAlerts')}</div>
+              </div>
+              <button onclick="toggleGeofenceExitSimulation()" class="btn" style="background:${state.location.inSafeZone ? 'var(--amber-soft)' : 'var(--teal-soft)'}; color:${state.location.inSafeZone ? '#92400e' : 'var(--teal-dark)'}; border:1px solid ${state.location.inSafeZone ? '#fde68a' : '#99f6e4'};">
+                ${state.location.inSafeZone ? t('simZoneExit') : t('simZoneReturn')}
+              </button>
+            </div>
+
+            ${state.safeZones.map(z => `
+              <div class="row-item">
+                <div style="font-size:12px;"><strong>${z.name}</strong> <span style="color:var(--text-muted);">${t('radiusMeters', { r: z.radius })}</span></div>
+                <span class="pill-badge" style="background:var(--emerald-soft); color:#065f46;">${t('activeBadge')}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.appTab === 'chat') {
+        const isRec = state.recordingFrom === 'guardian';
+        const threadHtml = state.voiceMessages.map(m => {
+          const isGuardian = m.sender === 'guardian';
+          const isPlaying = state.playingMsgId === m.id;
+          return `
+            <div class="voice-bubble ${isGuardian ? 'guardian' : 'watch'}" style="align-self:${isGuardian ? 'flex-end' : 'flex-start'};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span style="font-size:10px; font-weight:800; color:${isGuardian ? 'var(--indigo)' : '#5eead4'};">${m.senderName}</span>
+                <span class="mono" style="font-size:9px; color:${isGuardian ? 'var(--text-muted)' : '#94a3b8'};">${m.time}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button onclick="playVoiceMessage('${m.id}')" class="play-voice-btn" style="background:${isPlaying ? 'var(--amber)' : (isGuardian ? 'var(--indigo)' : 'var(--teal)')}; color:${isPlaying ? '#020617' : (isGuardian ? '#ffffff' : '#020617')};">
+                  <span>${isPlaying ? t('stopBtn') : t('playBtn')}</span>
+                  <span class="mono">${m.durationSec}s</span>
+                </button>
+                <span style="font-size:10px; font-weight:700; color:${isGuardian ? '#4338ca' : '#99f6e4'};">
+                  ${m.audioUrl ? t('liveMicRec') : t('voiceMemoLabel')}
+                </span>
+              </div>
+              <div style="font-size:11px; color:${isGuardian ? '#334155' : '#e2e8f0'}; line-height:1.35;">
+                "${m.transcript}"
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-size:12px; font-weight:800;">${t('twoWayVoiceTitle')}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${t('twoWayVoiceSub')}</div>
+            </div>
+            <span class="pill-badge" style="background:var(--teal-soft); color:var(--teal-dark);">4G / LoRa</span>
+          </div>
+
+          <div class="subtle-box" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;">
+            ${threadHtml}
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button onclick="toggleVoiceRecord('guardian')" class="btn ${isRec ? 'btn-recording' : ''}" style="background:${isRec ? '#dc2626' : 'var(--indigo)'}; color:#ffffff; flex:1; padding:10px;">
+              <span>${isRec ? '⏹️' : '🎙️'}</span>
+              <span>${isRec ? `${t('tapSendVoice')} (<span id="app-rec-timer" class="mono">0:00</span>)` : t('recordSendGuardian')}</span>
+            </button>
+            ${isRec ? `<button onclick="cancelVoiceRecord()" class="btn" style="background:#e2e8f0; color:#334155;">${t('cancelBtn')}</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.appTab === 'contacts') {
+        body.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div>
+              <div style="font-size:12px; font-weight:800;">${t('whitelistTitle', { n: state.contacts.length })}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${t('whitelistSub')}</div>
+            </div>
+            <button onclick="simulateBlockedSpamCall()" class="btn" style="background:#f1f5f9; border:1px solid var(--border-med); color:#334155;">
+              ${t('testSpamBlock')}
+            </button>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${state.contacts.map(c => {
+              const relLabel = (I18N[state.lang].relations && I18N[state.lang].relations[c.relation]) || c.relation;
+              return `
+                <div class="row-item">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:20px;">${c.avatar}</span>
+                    <div>
+                      <div style="font-size:12px; font-weight:700;">
+                        ${c.name}
+                        ${c.isAdmin ? `<span style="font-size:9px; background:var(--indigo-soft); color:var(--indigo); padding:1px 5px; border-radius:4px; margin-left:4px;">${t('adminTag')}</span>` : ''}
+                      </div>
+                      <div class="mono" style="font-size:11px; color:var(--text-muted);">${c.phone} • ${relLabel}</div>
+                    </div>
+                  </div>
+                  ${!c.isAdmin ? `<button onclick="removeApprovedContact('${c.id}')" style="font-size:11px; font-weight:700; color:var(--red);">${t('removeBtn')}</button>` : `<span style="font-size:10px; color:var(--text-muted);">${t('primaryTag')}</span>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <form onsubmit="addApprovedContact(event)" style="background:var(--indigo-soft); border:1px solid #c7d2fe; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:12px; font-weight:800; color:var(--indigo-dark);">${t('addContactTitle')}</div>
+            <div class="btn-grid-2">
+              <input id="new-contact-name" class="input-field" type="text" placeholder="${t('namePlaceholder')}" />
+              <input id="new-contact-relation" class="input-field" type="text" placeholder="${t('relPlaceholder')}" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input id="new-contact-phone" class="input-field mono" type="text" placeholder="+63917XXXXXXX" />
+              <button type="submit" class="btn" style="background:var(--indigo); color:#fff; white-space:nowrap;">${t('syncToWatch')}</button>
+            </div>
+            <p id="contact-form-error" class="hidden" style="font-size:11px; font-weight:700; color:var(--red-dark);"></p>
+          </form>
+        `;
+        return;
+      }
+
+      if (state.appTab === 'qr-admin') {
+        body.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:12px; font-weight:800;">${t('qrAccessTitle')}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${t('qrAccessSub')}</div>
+            </div>
+            <span class="pill-badge" style="background:${state.qrProfile.isActive ? 'var(--emerald-soft)' : 'var(--red-soft)'}; color:${state.qrProfile.isActive ? '#065f46' : '#991b1b'};">
+              ${state.qrProfile.isActive ? t('activeUpper') : t('revokedUpper')}
+            </span>
+          </div>
+
+          <div class="subtle-box" style="display:flex; flex-direction:column; gap:10px; font-size:12px;">
+            <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+              <span>${t('showBloodLabel', { bt: state.qrProfile.bloodType })}</span>
+              <input type="checkbox" ${state.qrProfile.showBloodType ? 'checked' : ''} onchange="toggleQrField('blood')" />
+            </label>
+            <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+              <span>${t('showAllergyLabel')}</span>
+              <input type="checkbox" ${state.qrProfile.showAllergies ? 'checked' : ''} onchange="toggleQrField('allergies')" />
+            </label>
+            <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding-top:8px; border-top:1px solid var(--border-light);">
+              <span>${t('enableQrLabel')}</span>
+              <input type="checkbox" ${state.qrProfile.isActive ? 'checked' : ''} onchange="toggleQrField('active')" />
+            </label>
+          </div>
+
+          <div style="background:var(--amber-soft); border:1px solid #fde68a; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:12px; font-weight:800; color:#78350f;">${t('tokenRotTitle')}</span>
+              <span class="mono" style="font-size:11px; background:#fff; padding:2px 8px; border-radius:6px; border:1px solid #fde68a;">${state.qrProfile.token}</span>
+            </div>
+            <p style="font-size:11px; color:#92400e;">
+              ${t('tokenRotDesc')}
+            </p>
+            <button onclick="regenerateQrToken()" class="btn" style="background:#d97706; color:#fff; width:100%;">
+              ${t('btnRotateToken')}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.appTab === 'mesh') {
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:12px; font-weight:800;">${t('meshTitle')}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${t('meshSub')}</div>
+            
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${state.smsQueue.map(s => `
+                <div class="row-item" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                  <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:11px; font-weight:800; color:var(--indigo);">${s.recipient}</span>
+                    <span class="mono" style="font-size:10px; color:var(--text-muted);">${s.time}</span>
+                  </div>
+                  <div style="font-size:11px; color:var(--text-main);">${s.text}</div>
+                  <span class="pill-badge" style="background:var(--emerald-soft); color:#065f46; font-size:9px;">${s.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.appTab === 'ip') {
+        const themeName = (I18N[state.lang].strapNames && I18N[state.lang].strapNames[state.strap.colorKey]) || STRAP_THEMES[state.strap.colorKey].name;
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:12px; font-weight:800;">${t('hwTabTitle')}</div>
+            <p style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+              ${t('hwTabDesc')}
+            </p>
+            <div class="subtle-box" style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+              <div>⌚ <strong>${t('hwActiveStrap')}</strong> ${themeName} • ${state.strap.wristSizeMm}mm ${t('hwClaspRange')}</div>
+              <div>${state.strap.tampered ? '⚠️' : '✅'} <strong>${t('hwTamperLoop')}</strong> ${state.strap.tampered ? t('hwLoopBroken') : t('hwLoopClosed')}</div>
+              <div>✅ <strong>${t('hwIp68Label')}</strong> ${t('hwIp68Desc')}</div>
+              <div>✅ <strong>${t('hwEtchLabel')}</strong> ${t('hwEtchDesc')} <span class="mono">ID: BK-8942</span>.</div>
+            </div>
+            <button onclick="triggerSpeakerDrain()" class="btn" style="background:var(--indigo); color:#fff; width:100%;">
+              <span>🔊</span> <span>${t('btnRunDrain')}</span>
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function renderQrPortal() {
+      document.getElementById('qr-browser-url').textContent = `sos.bantaykid.ph/q/${state.qrProfile.token}`;
+      const body = document.getElementById('qr-portal-body');
+
+      if (!state.qrProfile.isActive) {
+        body.innerHTML = `
+          <div style="padding:28px 12px; text-align:center;">
+            <div style="font-size:28px; margin-bottom:8px;">🚫</div>
+            <div style="font-size:14px; font-weight:800;">${t('qrDeactivated')}</div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">${t('qrDeactivatedDesc')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div style="background:var(--amber-soft); border:1px solid #fde68a; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="pill-badge" style="background:var(--amber); color:#020617;">${t('childEmergencyId')}</span>
+            <span style="font-size:10px; font-weight:600; color:#78350f;">${t('publicView')}</span>
+          </div>
+          <div>
+            <div style="font-size:18px; font-weight:900;">${state.qrProfile.childFirstName}</div>
+            <div style="font-size:11px; color:#78350f;">${t('foundUnaccompanied')}</div>
+          </div>
+          <div class="btn-grid-2">
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:12px; padding:8px;">
+              <div style="font-size:10px; color:var(--text-muted); font-weight:700;">${t('bloodTypeLabel')}</div>
+              <div style="font-size:13px; font-weight:800; margin-top:2px;">${state.qrProfile.showBloodType ? state.qrProfile.bloodType : t('hiddenLabel')}</div>
+            </div>
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:12px; padding:8px;">
+              <div style="font-size:10px; color:var(--text-muted); font-weight:700;">${t('homeAddressLabel')}</div>
+              <div style="font-size:11px; font-weight:800; color:#047857; margin-top:3px;">${t('protectedLabel')}</div>
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #fde68a; border-radius:12px; padding:9px;">
+            <div style="font-size:10px; color:var(--text-muted); font-weight:700;">${t('critAllergyLabel')}</div>
+            <div style="font-size:12px; font-weight:800; color:var(--red-dark); margin-top:2px;">
+              ${state.qrProfile.showAllergies ? state.qrProfile.criticalAllergies : t('restrictedByGuardian')}
+            </div>
+          </div>
+        </div>
+
+        <button onclick="triggerMaskedRelayCall()" class="btn" style="background:var(--emerald); color:#fff; width:100%; padding:11px;">
+          <span>📞</span> <span>${t('btnCallGuardianRelay')}</span>
+        </button>
+
+        <div style="border-top:1px solid var(--border-light); padding-top:12px;">
+          ${state.qrProfile.pinUnlocked ? `
+            <div style="background:var(--indigo-soft); border:1px solid #c7d2fe; border-radius:14px; padding:11px; display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:10px; font-weight:800; color:var(--indigo-dark);">${t('responderNotesTitle')}</span>
+                <button onclick="lockQrMedicalNotes()" style="font-size:10px; font-weight:700; color:var(--indigo); text-decoration:underline;">${t('lockBtn')}</button>
+              </div>
+              <p style="font-size:11px; color:#1e293b;">${state.qrProfile.restrictedMedicalNotes}</p>
+            </div>
+          ` : `
+            <form onsubmit="unlockQrMedicalNotes(event)" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:800;">${t('medResponderGate')}</span>
+                <span style="font-size:10px; color:var(--text-muted);">PIN: <strong class="mono">2468</strong></span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input id="qr-pin-input" class="input-field mono" type="password" maxlength="6" placeholder="${t('pinPlaceholder')}" />
+                <button type="submit" class="btn" style="background:var(--bg-dark); color:#fff;">${t('unlockBtn')}</button>
+              </div>
+              <p id="qr-pin-error" class="hidden" style="font-size:11px; font-weight:700; color:var(--red-dark);">${t('pinError')}</p>
+            </form>
+          `}
+        </div>
+      `;
+    }
+
+    function renderStandaloneQrView() {
+      const container = document.getElementById('standalone-qr-view');
+      if (!container || container.classList.contains('hidden')) return;
+
+      ['en', 'tl', 'zh'].forEach(l => {
+        const btn = document.getElementById('st-lang-' + l);
+        if (btn) btn.classList.toggle('active', l === state.lang);
+      });
+
+      const p = state.qrProfile;
+      const activeTok = state.scanToken || p.token;
+      document.getElementById('st-url').textContent = 'sos.bantaykid.ph/q/' + activeTok;
+      const body = document.getElementById('st-portal');
+
+      if (!p.isActive || (state.scanToken && state.scanToken !== p.token)) {
+        body.innerHTML = `
+          <div style="padding:28px 12px;text-align:center;">
+            <div style="font-size:30px;margin-bottom:8px;">🚫</div>
+            <div style="font-size:15px;font-weight:800;">${t('qrDeactivated')}</div>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">${t('qrDeactivatedDesc')}</p>
+          </div>`;
+        return;
+      }
+
+      body.innerHTML = `
+        <div style="background:var(--amber-soft);border:1px solid #fde68a;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="pill-badge" style="background:var(--amber);color:#020617;font-size:11px;font-weight:800;padding:4px 10px;">${t('childEmergencyId')}</span>
+            <span style="font-size:12px;font-weight:700;color:#78350f;">${t('publicView')}</span>
+          </div>
+          <div>
+            <div style="font-size:24px;font-weight:900;">${p.childFirstName}</div>
+            <div style="font-size:13px;color:#78350f;margin-top:2px;">${t('foundUnaccompanied')}</div>
+          </div>
+          <div class="btn-grid-2">
+            <div style="background:#fff;border:1px solid #fde68a;border-radius:12px;padding:10px;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${t('bloodTypeLabel')}</div>
+              <div style="font-size:18px;font-weight:800;margin-top:3px;">${p.showBloodType ? p.bloodType : t('hiddenLabel')}</div>
+            </div>
+            <div style="background:#fff;border:1px solid #fde68a;border-radius:12px;padding:10px;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${t('homeAddressLabel')}</div>
+              <div style="font-size:14px;font-weight:800;color:#047857;margin-top:6px;">${t('protectedLabel')}</div>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid #fde68a;border-radius:12px;padding:10px;">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:700;">${t('critAllergyLabel')}</div>
+            <div style="font-size:15px;font-weight:800;color:var(--red-dark);margin-top:3px;">
+              ${p.showAllergies ? p.criticalAllergies : t('restrictedByGuardian')}
+            </div>
+          </div>
+        </div>
+
+        <button onclick="triggerMaskedRelayCall()" class="btn" style="background:var(--emerald);color:#fff;width:100%;font-size:15px;padding:14px;border-radius:14px;">
+          <span>📞</span><span>${t('btnCallGuardianRelay')}</span>
+        </button>
+
+        <div style="border-top:1px solid var(--border-light);padding-top:14px;">
+          ${p.pinUnlocked ? `
+            <div style="background:var(--indigo-soft);border:1px solid #c7d2fe;border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;font-weight:800;color:var(--indigo-dark);">${t('responderNotesTitle')}</span>
+                <button onclick="stLockNotes()" style="font-size:12px;font-weight:700;color:var(--indigo);text-decoration:underline;">${t('lockBtn')}</button>
+              </div>
+              <p style="font-size:13px;color:#1e293b;">${p.restrictedMedicalNotes}</p>
+            </div>
+          ` : `
+            <form onsubmit="stUnlockNotes(event)" autocomplete="off" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:800;">${t('medResponderGate')}</span>
+                <span style="font-size:12px;color:var(--text-muted);">PIN: <strong class="mono">${p.responderPin}</strong></span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input id="st-pin" class="input-field mono" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="${t('pinPlaceholder')}" style="font-size:15px;padding:10px 12px;" />
+                <button type="submit" class="btn" style="background:var(--bg-dark);color:#fff;padding:10px 16px;">${t('unlockBtn')}</button>
+                <button type="button" onclick="stDemoUnlock()" class="btn" style="background:var(--indigo-soft);color:var(--indigo);border:1px solid #c7d2fe;padding:10px 12px;">Demo</button>
+              </div>
+              <p id="st-pin-error" class="hidden" style="font-size:12px;font-weight:700;color:var(--red-dark);">${t('pinError')}</p>
+            </form>
+          `}
+        </div>`;
+    }
+
+    function stUnlockNotes(e) {
+      e.preventDefault();
+      const input = document.getElementById('st-pin');
+      const err = document.getElementById('st-pin-error');
+      if (input.value.trim() === state.qrProfile.responderPin) {
+        state.qrProfile.pinUnlocked = true;
+        renderStandaloneQrView();
+      } else {
+        err.classList.remove('hidden');
+        input.classList.remove('shake-pin');
+        void input.offsetWidth;
+        input.classList.add('shake-pin');
+        input.value = '';
+        input.focus();
+      }
+    }
+    function stDemoUnlock() { state.qrProfile.pinUnlocked = true; renderStandaloneQrView(); }
+    function stLockNotes() { state.qrProfile.pinUnlocked = false; renderStandaloneQrView(); }
+
+    function setActiveView(view) {
+      state.activeView = view;
+      ['all', 'watch', 'app', 'qr'].forEach(v => {
+        const btn = document.getElementById('tab-' + v);
+        if (btn) btn.classList.toggle('active', v === view);
+      });
+
+      const pWatch = document.getElementById('panel-watch');
+      const pApp = document.getElementById('panel-app');
+      const pQr = document.getElementById('panel-qr');
+
+      if (view === 'all') {
+        pWatch.className = 'col-watch watch-stage';
+        pApp.className = 'col-app';
+        pQr.className = 'col-qr';
+      } else {
+        pWatch.className = view === 'watch' ? 'col-full watch-stage' : 'hidden';
+        pApp.className = view === 'app' ? 'col-full-wide' : 'hidden';
+        pQr.className = view === 'qr' ? 'col-full' : 'hidden';
+      }
+    }
+
+    function toggleOfflineMode() {
+      state.offlineMode = document.getElementById('offline-sim-toggle').checked;
+      logEvent(state.offlineMode ? t('offlineSosDesc') : t('sysReadyLog'));
+      renderAll();
+    }
+
+    function logEvent(msg) {
+      document.getElementById('event-log-text').textContent = msg;
+    }
+
+    function showModal(icon, title, desc, extra) {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-extra').textContent = extra;
+      document.getElementById('custom-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal-backdrop').classList.add('hidden');
+    }
+
+    function renderAll() {
+      updateAudioBadge();
+      renderWatchScreen();
+      renderCompanionApp();
+      renderQrPortal();
+      renderStandaloneQrView();
+      updateLivePhtClocks();
+      const qrModal = document.getElementById('qr-scan-modal');
+      if (qrModal && !qrModal.classList.contains('hidden')) {
+        if (!state.qrProfile.isActive) closeQrScanModal();
+        else renderQrScanModal();
+      }
+    }
+
+    function initFromUrlParams() {
+      try {
+        const savedUrl = localStorage.getItem('bantaykid_qr_base_url');
+        if (savedUrl) state.qrProfile.customBaseUrl = savedUrl;
+
+        const params = new URLSearchParams(window.location.search);
+        const h = window.location.hash || '';
+        const hashToken = h.indexOf('#q-') === 0 ? h.slice(3) : null;
+        const tokenParam = params.get('token');
+
+        if (tokenParam) {
+          state.qrProfile.token = tokenParam;
+          state.scanToken = tokenParam;
+        } else if (hashToken) {
+          state.scanToken = hashToken;
+        }
+
+        if (params.has('blood')) state.qrProfile.showBloodType = params.get('blood') === '1';
+        if (params.has('allergy')) state.qrProfile.showAllergies = params.get('allergy') === '1';
+        if (params.get('active') === '0') state.qrProfile.isActive = false;
+
+        const langParam = params.get('lang');
+        if (langParam && I18N[langParam]) {
+          state.lang = langParam;
+        }
+
+        if (params.get('scan') === '1' || params.get('view') === 'qr') {
+          document.body.classList.add('standalone-qr-mode');
+          document.getElementById('standalone-qr-view').classList.remove('hidden');
+          document.title = 'Child Emergency ID — Bantay Kids';
+        }
+      } catch (e) {}
+      if (state.lang !== 'en') {
+        setLanguage(state.lang);
+      } else {
+        renderAll();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFromUrlParams);
+    } else {
+      initFromUrlParams();
+    }
+    setInterval(updateLivePhtClocks, 500);
+  </script>
+</body>
+</html>
